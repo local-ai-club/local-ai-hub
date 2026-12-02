@@ -1,0 +1,372 @@
+{
+  "category": "agent",
+  "tools": [
+    {
+      "slug": "cline",
+      "name": "Cline",
+      "tagline": "开源编程代理，覆盖 IDE 插件、命令行与桌面应用",
+      "summary": "Cline 是开源编程代理，前身是 VS Code 扩展 Claude Dev，如今同一套内核有 VS Code、JetBrains、命令行和桌面应用四种形态。它分 Plan 与 Act 两步：先读代码出方案，你同意后再改文件、跑终端命令，每一步默认需人工批准，也会自己跑测试、看报错再修。它不绑定模型厂商，文档写明可接 Ollama 与 LM Studio；JetBrains 插件未开源。",
+      "bestFor": "想留在熟悉的编辑器里、看着代理一步步改代码并逐项确认的开发者",
+      "highlights": [
+        "同一套内核提供 VS Code、JetBrains、CLI 与桌面应用四种形态",
+        "支持 Ollama、LM Studio 和任意 OpenAI 兼容接口",
+        "文件修改和终端命令默认需人工批准，可切换为自动执行"
+      ],
+      "platforms": ["macos", "windows", "linux"],
+      "license": "Apache-2.0（JetBrains 插件未开源）",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型。官方文档按内存给出参考：小型量化模型 16–32GB，中等编程模型 32–64GB，更大的模型 64GB 以上；并建议开启紧凑提示、控制上下文长度。",
+      "websiteUrl": "https://cline.bot",
+      "repoUrl": "https://github.com/cline/cline",
+      "docsUrl": "https://docs.cline.bot",
+      "topics": ["local-coding-agents", "getting-started"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/cline/cline",
+        "https://docs.cline.bot/provider-config/ollama"
+      ]
+    },
+    {
+      "slug": "opencode",
+      "name": "OpenCode",
+      "tagline": "在终端里运行的开源编程代理，另有桌面版",
+      "summary": "OpenCode 是开源的终端编程代理：在项目目录里启动，用自然语言描述任务，它读代码、改文件、跑命令。内置两个代理，按 Tab 键在 build（可改文件）与 plan（只读、先出方案）之间切换。本地模型方面：Ollama、LM Studio、vLLM 上已加载的模型会被自动发现，其他服务可用通用的 OpenAI 兼容配置接入，但 vLLM 发现的模型默认不带工具调用。桌面版仍为 Beta。",
+      "bestFor": "主要在终端工作、想把 Ollama 或 LM Studio 里的模型直接接进编码代理的人",
+      "highlights": [
+        "自动发现 Ollama、LM Studio、vLLM 上已加载的模型",
+        "按 Tab 在只读的 plan 与可改文件的 build 两个代理间切换",
+        "桌面版仍为 Beta，提供 macOS、Windows、Linux 安装包"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型，算力取决于所接的本地模型。Ollama 只会收录元数据里带 completion 能力的模型；vLLM 发现的模型默认关闭工具调用。",
+      "websiteUrl": "https://opencode.ai",
+      "repoUrl": "https://github.com/anomalyco/opencode",
+      "docsUrl": "https://opencode.ai/docs/providers",
+      "topics": ["local-coding-agents", "getting-started"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/anomalyco/opencode",
+        "https://opencode.ai/docs/providers"
+      ]
+    },
+    {
+      "slug": "goose",
+      "name": "goose",
+      "tagline": "通用型开源代理，有桌面应用与命令行两种形态",
+      "summary": "goose 是通用型开源代理，不限于写代码，也做调研和自动化，有桌面应用和命令行两种用法，工具经 MCP（让模型调用外部工具的协议）接入。它能把受支持的本地模型直接加载进进程运行，也可连 Ollama、LM Studio 或任意 OpenAI 兼容接口。项目原属 Block，现归入 Linux 基金会的 Agentic AI Foundation。它重度依赖工具调用，不会调工具的模型只能聊天。",
+      "bestFor": "想在自己电脑上搭一个能接各种工具、日常事务和代码都管的个人代理的人",
+      "highlights": [
+        "桌面应用覆盖 macOS、Linux、Windows，另有 CLI 和 goose acp 模式",
+        "可直接在进程内加载本地模型，无需单独的模型服务器",
+        "重度依赖工具调用，不支持工具调用的模型只能做对话"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型，算力取决于所接的本地模型。官方提示 goose 大量使用工具调用，选模型时要看它的函数调用表现。",
+      "websiteUrl": "https://goose-docs.ai",
+      "repoUrl": "https://github.com/aaif-goose/goose",
+      "docsUrl": "https://goose-docs.ai/docs/getting-started/providers",
+      "topics": ["getting-started"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/aaif-goose/goose",
+        "https://goose-docs.ai/docs/getting-started/providers"
+      ]
+    },
+    {
+      "slug": "kilo-code",
+      "name": "Kilo Code",
+      "tagline": "开源编程代理，用于 VS Code、JetBrains 和终端",
+      "summary": "Kilo Code 是开源编程代理，有 VS Code 扩展、JetBrains 插件和命令行三种形态，CLI 分叉自 OpenCode。它内置 Code、Plan、Ask、Debug 四种代理，带行内补全和终端、浏览器操作。本地模型是正式的供应商选项：Ollama、LM Studio 和通用的 OpenAI Compatible 都有文档。README 注明新功能已转到 v2 分支开发。",
+      "bestFor": "想要功能面更宽的 IDE 代理、并打算在云端与本地模型之间切换的开发者",
+      "highlights": [
+        "提供 VS Code、JetBrains、CLI 三种形态，CLI 有各平台二进制",
+        "支持 Ollama、LM Studio 与通用 OpenAI Compatible 供应商",
+        "kilo run --auto 可无人值守运行，官方提醒只在可信环境使用"
+      ],
+      "platforms": ["macos", "windows", "linux"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型。官方 Ollama 文档建议配 24GB 以上显存的显卡或 32GB 以上统一内存的 MacBook，并把上下文设到 32k 以上。",
+      "websiteUrl": "https://kilo.ai",
+      "repoUrl": "https://github.com/Kilo-Org/kilocode",
+      "docsUrl": "https://kilo.ai/docs",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/Kilo-Org/kilocode",
+        "https://kilo.ai/docs/ai-providers/ollama",
+        "https://kilo.ai/docs/ai-providers"
+      ]
+    },
+    {
+      "slug": "zoo-code",
+      "name": "Zoo Code",
+      "tagline": "Roo Code 的社区续作，是 VS Code 里的开源编程代理",
+      "summary": "Zoo Code 是 Roo Code 的社区延续版：Roo Code 官方已停运扩展，并在 README 里把用户引向 Zoo Code 和 Cline。它保留了 Code、Architect、Ask 等多模式设计，并加入语义代码搜索与危险命令拦截，仅有 VS Code 扩展。本地模型有三条路：Ollama（默认走原生接口）、LM Studio 和通用的 OpenAI Compatible。",
+      "bestFor": "原 Roo Code 用户，以及想在 VS Code 里用本地模型跑多模式代理的人",
+      "highlights": [
+        "Roo Code 已停运，Zoo Code 是其 README 指向的社区续作",
+        "仅提供 VS Code 扩展，上架 VS Marketplace 与 Open VSX",
+        "Ollama 默认走原生接口，上下文长度由 Ollama 的 Modelfile 决定"
+      ],
+      "platforms": ["macos", "windows", "linux"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型。Ollama 的上下文长度要写在 Modelfile 的 num_ctx 里；官方文档给的参考是 8GB 显存约 16384、16GB 约 32768、24GB 以上约 65536。",
+      "websiteUrl": "https://zoocode.dev",
+      "repoUrl": "https://github.com/Zoo-Code-Org/Zoo-Code",
+      "docsUrl": "https://docs.zoocode.dev",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/Zoo-Code-Org/Zoo-Code",
+        "https://github.com/RooCodeInc/Roo-Code",
+        "https://docs.zoocode.dev/providers/ollama"
+      ]
+    },
+    {
+      "slug": "aider",
+      "name": "Aider",
+      "tagline": "终端里的 AI 结对编程工具，改动自动提交到 Git",
+      "summary": "Aider 是命令行里的结对编程工具：你用自然语言提需求，它直接改项目文件并自动生成 Git 提交。它为整个代码库建一张地图，帮助它在较大项目里找到该改的位置。它可连接几乎所有 LLM，含本地模型，文档有 Ollama、LM Studio 和 OpenAI 兼容接口的页面。要留意：v0.86.2 发布于 2026 年 2 月，主分支在 2026 年 5 月后没有新提交。",
+      "bestFor": "习惯命令行和 Git、想让本地模型直接在现有项目里改代码的开发者",
+      "highlights": [
+        "自动为每次修改生成 Git 提交，可随时 diff 和回退",
+        "为整个代码库建立地图，在较大项目里也能正常工作",
+        "官方文档有 Ollama、LM Studio、OpenAI 兼容接口的专门页面"
+      ],
+      "platforms": ["macos", "windows", "linux", "docker"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型，需要 Python 3.10–3.12。算力取决于你接入的本地模型，模型越大、上下文越长，对显卡或统一内存的要求越高。",
+      "websiteUrl": "https://aider.chat",
+      "repoUrl": "https://github.com/Aider-AI/aider",
+      "docsUrl": "https://aider.chat/docs/llms/ollama.html",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/Aider-AI/aider",
+        "https://pypi.org/project/aider-chat/",
+        "https://aider.chat/docs/llms/ollama.html"
+      ]
+    },
+    {
+      "slug": "open-interpreter",
+      "name": "Open Interpreter",
+      "tagline": "为低成本模型优化的终端编程代理，基于 Codex 分叉",
+      "summary": "Open Interpreter 已用 Rust 重写为 OpenAI Codex 的分叉，是给低成本模型用的终端编程代理；原来的 Python 版本已交给社区分支维护。特色是套件模拟：用 /harness 在 claude-code、qwen-code 等提示词与工具流程间切换。本地内置 ollama 与 lmstudio 供应商，也可自定义 OpenAI 兼容接口。",
+      "bestFor": "想用同一个终端代理反复尝试不同模型和提示套件、并对比成本的人",
+      "highlights": [
+        "/harness 可切换 claude-code、qwen-code、kimi-code 等多套流程",
+        "Rust 重写并基于 Codex 分叉；旧 Python 版转为社区分支维护",
+        "内置 ollama、lmstudio 供应商，支持自定义 OpenAI 兼容接口"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型，算力取决于所接的本地模型。官方内置 Ollama 与 LM Studio 两个本地供应商，均无需 API key。",
+      "websiteUrl": "https://www.openinterpreter.com",
+      "repoUrl": "https://github.com/openinterpreter/openinterpreter",
+      "docsUrl": "https://www.openinterpreter.com/docs/terminal/providers",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/openinterpreter/openinterpreter",
+        "https://www.openinterpreter.com/docs/terminal/providers"
+      ]
+    },
+    {
+      "slug": "codex-cli",
+      "name": "Codex CLI",
+      "tagline": "OpenAI 开源的终端编程代理，可切换到本地模型",
+      "summary": "Codex CLI 是 OpenAI 开源的终端编程代理，另有编辑器扩展。除了 OpenAI 自家模型，它也有本地模式：加上 --oss 参数后可在 Ollama 与 LM Studio 之间选择，也能在 config.toml 的 model_providers 里写任意 OpenAI 兼容地址。仓库以 Apache-2.0 开源，发版频繁。",
+      "bestFor": "已经在用 Codex、想在不换工具的前提下把模型换成本地 Ollama 的人",
+      "highlights": [
+        "--oss 开启本地模式，可在 Ollama 与 LM Studio 间选择",
+        "可在 config.toml 用 model_providers 配置任意 OpenAI 兼容地址",
+        "提供 macOS、Linux、Windows 安装脚本，也可经 npm、Homebrew 安装"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "工具本身不跑模型，算力取决于所接的本地模型。--oss 模式下若既没指定供应商也没设默认值，交互界面会要求你选择，codex exec 则直接报错退出。",
+      "websiteUrl": "https://openai.com/codex/",
+      "repoUrl": "https://github.com/openai/codex",
+      "docsUrl": "https://developers.openai.com/codex/config-advanced",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/openai/codex",
+        "https://developers.openai.com/codex/config-advanced"
+      ]
+    },
+    {
+      "slug": "openhands",
+      "name": "OpenHands",
+      "tagline": "可自托管的编程代理控制台，能挂载多种编码代理",
+      "summary": "OpenHands 是开源编程代理平台，现在仓库的主打产品是自托管的 Web 控制台 Agent Canvas，代理可放进 Docker 沙箱或远程机器。它自带开源代理，也能挂载 Claude Code、Codex 等；本地模型经 LiteLLM 接入，文档有 LM Studio、Ollama、vLLM 的配置。官方称需要长上下文、工具调用稳定的模型，本地跑对显卡要求高。",
+      "bestFor": "想在自己服务器上长期运行编程代理、并接上 Slack 和 GitHub 做自动化的小团队",
+      "highlights": [
+        "用 npm 一条命令启动，浏览器访问 localhost:8000 的 Web 界面",
+        "自带开源代理，也可经 ACP 挂载 Claude Code、Codex、OpenCode",
+        "官方推荐的本地模型需 24GB 以上显存，或 64GB 统一内存的 Mac"
+      ],
+      "platforms": ["macos", "linux", "windows", "docker", "web"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "high-end",
+      "hardwareNote": "工具本身不跑模型。官方目前推荐先试的本地模型是 Qwen3.6-35B-A3B，量化版需至少 24GB 显存，或 64GB 以上统一内存的 Apple Silicon Mac；上下文建议 22k 以上。",
+      "websiteUrl": "https://www.openhands.dev",
+      "repoUrl": "https://github.com/OpenHands/OpenHands",
+      "docsUrl": "https://docs.openhands.dev",
+      "topics": ["local-coding-agents", "hardware-guide"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/OpenHands/OpenHands",
+        "https://docs.openhands.dev/openhands/usage/llms/local-llms"
+      ]
+    },
+    {
+      "slug": "zed",
+      "name": "Zed",
+      "tagline": "Rust 编写的开源编辑器，代理面板可接本地模型",
+      "summary": "Zed 是用 Rust 编写的开源编辑器，出自 Atom 与 Tree-sitter 的作者，支持 macOS、Linux、Windows。它把 AI 做进编辑器：代理面板、行内改写、生成提交信息都能在设置里指向本地模型，文档给出 llama.cpp、Ollama、LM Studio 与 OpenAI 兼容服务器四种接法。行内补全预测（Edit Prediction）另有配置，与对话模型分开。",
+      "bestFor": "本来就想换个编辑器、并希望代理面板直接用本机模型的人",
+      "highlights": [
+        "可接 llama.cpp、Ollama、LM Studio 和任意 OpenAI 兼容服务器",
+        "Ollama 默认只带 4096 token 上下文，需要时在设置里调大",
+        "许可证为 GPL-3.0-or-later，标注出的部分组件为 Apache-2.0"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "GPL-3.0-or-later（部分为 Apache-2.0）",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "编辑器本身不跑模型，算力取决于所接的本地模型。Ollama 接入时默认按 4096 token 的上下文发送请求，可通过 context_window 调整。",
+      "websiteUrl": "https://zed.dev",
+      "repoUrl": "https://github.com/zed-industries/zed",
+      "docsUrl": "https://zed.dev/docs/ai/use-a-local-model",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/zed-industries/zed",
+        "https://zed.dev/docs/ai/use-a-local-model"
+      ]
+    },
+    {
+      "slug": "tabby",
+      "name": "Tabby",
+      "tagline": "可自托管的代码补全服务器，附带 IDE 插件与问答",
+      "summary": "Tabby 是自托管的代码补全服务器，定位是 GitHub Copilot 的本地替代：团队自己起一个服务，成员通过 VS Code、Vim、JetBrains 等插件连接。它自带基于 llama.cpp 的推理，对话模型可指向任意 OpenAI 兼容接口，另有面向内部文档的 Answer Engine。节奏要留意：正式版 v0.32.0 发布于 2026 年 1 月，此后只有零星提交。",
+      "bestFor": "想给团队架一台不依赖外部服务的补全服务器、并有显卡机器可用的工程负责人",
+      "highlights": [
+        "自带基于 llama.cpp 的推理，补全模型无需另起模型服务器",
+        "对话模型可指向 openai/chat 类型的任意 OpenAI 兼容接口",
+        "主体 Apache-2.0，ee/ 目录为企业版许可，生产使用需订阅"
+      ],
+      "platforms": ["macos", "linux", "windows", "docker"],
+      "license": "Apache-2.0；ee/ 目录为企业版许可",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "官方 FAQ：CUDA 下默认以 int8 运行，CodeLlama-7B 约需 8GB 显存；单个实例只能用一块 GPU。Apple Silicon 可用 Metal 运行小模型，官方说明只适合个人使用。",
+      "websiteUrl": "https://github.com/TabbyML/tabby",
+      "repoUrl": "https://github.com/TabbyML/tabby",
+      "topics": ["local-coding-agents", "inference-engines"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/TabbyML/tabby",
+        "https://github.com/TabbyML/tabby/blob/main/website/docs/faq.mdx",
+        "https://github.com/TabbyML/tabby/blob/main/crates/tabby-common/src/config.rs"
+      ]
+    },
+    {
+      "slug": "agent-zero",
+      "name": "Agent Zero",
+      "tagline": "自带 Linux 工作区的开源通用代理，在沙箱里干活",
+      "summary": "Agent Zero 是开源通用代理：它给模型一整台 Linux 工作区，代理在沙箱里用终端、浏览器和桌面应用调研、写文档、做表格，你能在旁边的 Canvas 面板看着并随时接手。它靠 Docker 运行，桌面用 A0 Launcher 安装，服务器用一行脚本。模型在首次对话时选择，可选云端或本地；文档为 Ollama、LM Studio 上的小模型准备了 Tiny Local 配置档。",
+      "bestFor": "想要一个能处理文档、网页和表格、并能看着它操作的本地通用代理的人",
+      "highlights": [
+        "代理在 Docker 沙箱里运行，可操作终端、浏览器与 Linux 桌面应用",
+        "A0 Launcher 提供 Windows、macOS、Linux 安装包，服务器用脚本安装",
+        "内置 Tiny Local 配置档，供 Ollama、LM Studio 上的小模型使用"
+      ],
+      "platforms": ["macos", "windows", "linux", "docker", "web"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "必须安装 Docker。工具本身不跑模型，算力取决于所接的本地模型；小参数模型常出现只解释、不调用工具的情况，官方为此提供了精简配置档。",
+      "websiteUrl": "https://www.agent-zero.ai",
+      "repoUrl": "https://github.com/agent0ai/agent-zero",
+      "docsUrl": "https://www.agent-zero.ai/p/docs/",
+      "topics": ["getting-started"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/agent0ai/agent-zero",
+        "https://github.com/agent0ai/agent-zero/blob/main/docs/guides/local-model-tool-use.md"
+      ]
+    },
+    {
+      "slug": "browser-use",
+      "name": "browser-use",
+      "tagline": "让模型操作真实浏览器的开源 Python 代理库",
+      "summary": "browser-use 是开源的浏览器代理：给它一个任务，模型写 Python 驱动真实的 Chrome 完成填表、点击、下载，经 CDP（Chrome 的调试控制接口）操作页面。它有 Python 库、CLI 和 MCP 服务器三种形态。默认连它家的云端浏览器与模型，用自己的模型需指定“本地浏览器加自带模型”，文档给了 Ollama、LM Studio、vLLM 的写法。",
+      "bestFor": "想把网页操作脚本化、并愿意写一点 Python 来定义任务的开发者",
+      "highlights": [
+        "用 ChatOpenAI 加 base_url 接 Ollama、LM Studio、vLLM",
+        "可驱动本地 Chromium、已打开的 Chrome 或任意 CDP 端点",
+        "提供 Python 库、CLI 和 MCP 服务器三种用法，需 Python 3.11 以上"
+      ],
+      "platforms": ["macos", "linux", "windows"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "gpu",
+      "hardwareNote": "库本身不跑模型，算力取决于所接的本地模型。官方要求先拉取支持工具调用的模型（示例为 qwen2.5:7b）；默认会把截图一并发给模型，可用 use_vision=false 关闭。",
+      "websiteUrl": "https://browser-use.com",
+      "repoUrl": "https://github.com/browser-use/browser-use",
+      "docsUrl": "https://docs.browser-use.com",
+      "topics": ["local-coding-agents"],
+      "featured": false,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/browser-use/browser-use",
+        "https://docs.browser-use.com/open-source/models.md"
+      ]
+    }
+  ]
+}

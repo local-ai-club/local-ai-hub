@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T05:26:31Z",
+  "title": "Design System: Local AI Hub",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "纸白", "canonical": "oklch(96.8% 0.003 308.4)", "tonalRamp": ["oklch(15.0% 0.003 308.4)", "oklch(26.4% 0.003 308.4)", "oklch(37.9% 0.003 308.4)", "oklch(49.3% 0.003 308.4)", "oklch(60.7% 0.003 308.4)", "oklch(72.1% 0.003 308.4)", "oklch(83.6% 0.003 308.4)", "oklch(95.0% 0.003 308.4)"] },
+      "paper-warm": { "role": "neutral", "displayName": "暖角", "canonical": "oklch(97.6% 0.004 34.3)", "tonalRamp": ["oklch(15.0% 0.004 34.3)", "oklch(26.4% 0.004 34.3)", "oklch(37.9% 0.004 34.3)", "oklch(49.3% 0.004 34.3)", "oklch(60.7% 0.004 34.3)", "oklch(72.1% 0.004 34.3)", "oklch(83.6% 0.004 34.3)", "oklch(95.0% 0.004 34.3)"] },
+      "paper-green": { "role": "neutral", "displayName": "绿角", "canonical": "oklch(95.9% 0.007 151.9)", "tonalRamp": ["oklch(15.0% 0.007 151.9)", "oklch(26.4% 0.007 151.9)", "oklch(37.9% 0.007 151.9)", "oklch(49.3% 0.007 151.9)", "oklch(60.7% 0.007 151.9)", "oklch(72.1% 0.007 151.9)", "oklch(83.6% 0.007 151.9)", "oklch(95.0% 0.007 151.9)"] },
+      "ink": { "role": "neutral", "displayName": "墨", "canonical": "oklch(20.8% 0.005 248.1)", "tonalRamp": ["oklch(15.0% 0.005 248.1)", "oklch(26.4% 0.005 248.1)", "oklch(37.9% 0.005 248.1)", "oklch(49.3% 0.005 248.1)", "oklch(60.7% 0.005 248.1)", "oklch(72.1% 0.005 248.1)", "oklch(83.6% 0.005 248.1)", "oklch(95.0% 0.005 248.1)"] },
+      "ink-2": { "role": "neutral", "displayName": "淡墨", "canonical": "oklch(48.1% 0.005 258.3)", "tonalRamp": ["oklch(15.0% 0.005 258.3)", "oklch(26.4% 0.005 258.3)", "oklch(37.9% 0.005 258.3)", "oklch(49.3% 0.005 258.3)", "oklch(60.7% 0.005 258.3)", "oklch(72.1% 0.005 258.3)", "oklch(83.6% 0.005 258.3)", "oklch(95.0% 0.005 258.3)"] },
+      "ink-3": { "role": "neutral", "displayName": "灰墨", "canonical": "oklch(53.0% 0.004 247.9)", "tonalRamp": ["oklch(15.0% 0.004 247.9)", "oklch(26.4% 0.004 247.9)", "oklch(37.9% 0.004 247.9)", "oklch(49.3% 0.004 247.9)", "oklch(60.7% 0.004 247.9)", "oklch(72.1% 0.004 247.9)", "oklch(83.6% 0.004 247.9)", "oklch(95.0% 0.004 247.9)"] },
+      "seal": { "role": "primary", "displayName": "长春花蓝（骑缝章蓝）", "canonical": "oklch(48.4% 0.134 278.6)", "tonalRamp": ["oklch(15.0% 0.098 278.6)", "oklch(26.4% 0.134 278.6)", "oklch(37.9% 0.134 278.6)", "oklch(49.3% 0.134 278.6)", "oklch(60.7% 0.134 278.6)", "oklch(72.1% 0.134 278.6)", "oklch(83.6% 0.082 278.6)", "oklch(95.0% 0.024 278.6)"] },
+      "seal-pale": { "role": "primary", "displayName": "浅章蓝", "canonical": "oklch(71.4% 0.089 282.5)", "tonalRamp": ["oklch(15.0% 0.089 282.5)", "oklch(26.4% 0.089 282.5)", "oklch(37.9% 0.089 282.5)", "oklch(49.3% 0.089 282.5)", "oklch(60.7% 0.089 282.5)", "oklch(72.1% 0.089 282.5)", "oklch(83.6% 0.083 282.5)", "oklch(95.0% 0.023 282.5)"] },
+      "seal-tint": { "role": "primary", "displayName": "章色淡底", "canonical": "oklch(90.3% 0.030 283.7)", "tonalRamp": ["oklch(15.0% 0.030 283.7)", "oklch(26.4% 0.030 283.7)", "oklch(37.9% 0.030 283.7)", "oklch(49.3% 0.030 283.7)", "oklch(60.7% 0.030 283.7)", "oklch(72.1% 0.030 283.7)", "oklch(83.6% 0.030 283.7)", "oklch(95.0% 0.024 283.7)"] },
+      "rule": { "role": "neutral", "displayName": "发丝线", "canonical": "oklch(87.7% 0.004 67.8)", "tonalRamp": ["oklch(15.0% 0.004 67.8)", "oklch(26.4% 0.004 67.8)", "oklch(37.9% 0.004 67.8)", "oklch(49.3% 0.004 67.8)", "oklch(60.7% 0.004 67.8)", "oklch(72.1% 0.004 67.8)", "oklch(83.6% 0.004 67.8)", "oklch(95.0% 0.004 67.8)"] },
+      "rule-strong": { "role": "neutral", "displayName": "重发丝线", "canonical": "oklch(83.0% 0.005 78.3)", "tonalRamp": ["oklch(15.0% 0.005 78.3)", "oklch(26.4% 0.005 78.3)", "oklch(37.9% 0.005 78.3)", "oklch(49.3% 0.005 78.3)", "oklch(60.7% 0.005 78.3)", "oklch(72.1% 0.005 78.3)", "oklch(83.6% 0.005 78.3)", "oklch(95.0% 0.005 78.3)"] },
+      "amber": { "role": "status", "displayName": "琥珀", "canonical": "oklch(50.9% 0.103 70.8)", "tonalRamp": ["oklch(15.0% 0.039 70.8)", "oklch(26.4% 0.059 70.8)", "oklch(37.9% 0.083 70.8)", "oklch(49.3% 0.103 70.8)", "oklch(60.7% 0.103 70.8)", "oklch(72.1% 0.103 70.8)", "oklch(83.6% 0.103 70.8)", "oklch(95.0% 0.037 70.8)"] },
+      "red": { "role": "status", "displayName": "朱红", "canonical": "oklch(47.7% 0.158 28.8)", "tonalRamp": ["oklch(15.0% 0.068 28.8)", "oklch(26.4% 0.110 28.8)", "oklch(37.9% 0.156 28.8)", "oklch(49.3% 0.158 28.8)", "oklch(60.7% 0.158 28.8)", "oklch(72.1% 0.158 28.8)", "oklch(83.6% 0.090 28.8)", "oklch(95.0% 0.024 28.8)"] },
+      "red-tint": { "role": "status", "displayName": "朱红底", "canonical": "oklch(91.6% 0.027 29.0)", "tonalRamp": ["oklch(15.0% 0.027 29.0)", "oklch(26.4% 0.027 29.0)", "oklch(37.9% 0.027 29.0)", "oklch(49.3% 0.027 29.0)", "oklch(60.7% 0.027 29.0)", "oklch(72.1% 0.027 29.0)", "oklch(83.6% 0.027 29.0)", "oklch(95.0% 0.023 29.0)"] },
+      "selection": { "role": "neutral", "displayName": "选中底", "canonical": "oklch(90.3% 0.030 283.7)", "tonalRamp": ["oklch(15.0% 0.030 283.7)", "oklch(26.4% 0.030 283.7)", "oklch(37.9% 0.030 283.7)", "oklch(49.3% 0.030 283.7)", "oklch(60.7% 0.030 283.7)", "oklch(72.1% 0.030 283.7)", "oklch(83.6% 0.030 283.7)", "oklch(95.0% 0.024 283.7)"] },
+      "dark-paper": { "role": "neutral", "displayName": "深色 · 纸白", "canonical": "oklch(18.3% 0.004 286.0)", "tonalRamp": ["oklch(15.0% 0.004 286.0)", "oklch(26.4% 0.004 286.0)", "oklch(37.9% 0.004 286.0)", "oklch(49.3% 0.004 286.0)", "oklch(60.7% 0.004 286.0)", "oklch(72.1% 0.004 286.0)", "oklch(83.6% 0.004 286.0)", "oklch(95.0% 0.004 286.0)"] },
+      "dark-paper-warm": { "role": "neutral", "displayName": "深色 · 暖角", "canonical": "oklch(21.0% 0.007 346.0)", "tonalRamp": ["oklch(15.0% 0.007 346.0)", "oklch(26.4% 0.007 346.0)", "oklch(37.9% 0.007 346.0)", "oklch(49.3% 0.007 346.0)", "oklch(60.7% 0.007 346.0)", "oklch(72.1% 0.007 346.0)", "oklch(83.6% 0.007 346.0)", "oklch(95.0% 0.007 346.0)"] },
+      "dark-paper-green": { "role": "neutral", "displayName": "深色 · 绿角", "canonical": "oklch(21.0% 0.012 196.3)", "tonalRamp": ["oklch(15.0% 0.012 196.3)", "oklch(26.4% 0.012 196.3)", "oklch(37.9% 0.012 196.3)", "oklch(49.3% 0.012 196.3)", "oklch(60.7% 0.012 196.3)", "oklch(72.1% 0.012 196.3)", "oklch(83.6% 0.012 196.3)", "oklch(95.0% 0.012 196.3)"] },
+      "dark-ink": { "role": "neutral", "displayName": "深色 · 墨", "canonical": "oklch(94.2% 0.005 297.7)", "tonalRamp": ["oklch(15.0% 0.005 297.7)", "oklch(26.4% 0.005 297.7)", "oklch(37.9% 0.005 297.7)", "oklch(49.3% 0.005 297.7)", "oklch(60.7% 0.005 297.7)", "oklch(72.1% 0.005 297.7)", "oklch(83.6% 0.005 297.7)", "oklch(95.0% 0.005 297.7)"] },
+      "dark-ink-2": { "role": "neutral", "displayName": "深色 · 淡墨", "canonical": "oklch(78.0% 0.013 291.2)", "tonalRamp": ["oklch(15.0% 0.013 291.2)", "oklch(26.4% 0.013 291.2)", "oklch(37.9% 0.013 291.2)", "oklch(49.3% 0.013 291.2)", "oklch(60.7% 0.013 291.2)", "oklch(72.1% 0.013 291.2)", "oklch(83.6% 0.013 291.2)", "oklch(95.0% 0.013 291.2)"] },
+      "dark-ink-3": { "role": "neutral", "displayName": "深色 · 灰墨", "canonical": "oklch(71.7% 0.016 290.2)", "tonalRamp": ["oklch(15.0% 0.016 290.2)", "oklch(26.4% 0.016 290.2)", "oklch(37.9% 0.016 290.2)", "oklch(49.3% 0.016 290.2)", "oklch(60.7% 0.016 290.2)", "oklch(72.1% 0.016 290.2)", "oklch(83.6% 0.016 290.2)", "oklch(95.0% 0.016 290.2)"] },
+      "dark-seal": { "role": "primary", "displayName": "深色 · 长春花蓝", "canonical": "oklch(80.9% 0.075 282.9)", "tonalRamp": ["oklch(15.0% 0.075 282.9)", "oklch(26.4% 0.075 282.9)", "oklch(37.9% 0.075 282.9)", "oklch(49.3% 0.075 282.9)", "oklch(60.7% 0.075 282.9)", "oklch(72.1% 0.075 282.9)", "oklch(83.6% 0.075 282.9)", "oklch(95.0% 0.023 282.9)"] },
+      "dark-seal-pale": { "role": "primary", "displayName": "深色 · 浅章蓝", "canonical": "oklch(62.5% 0.102 281.1)", "tonalRamp": ["oklch(15.0% 0.096 281.1)", "oklch(26.4% 0.102 281.1)", "oklch(37.9% 0.102 281.1)", "oklch(49.3% 0.102 281.1)", "oklch(60.7% 0.102 281.1)", "oklch(72.1% 0.102 281.1)", "oklch(83.6% 0.082 281.1)", "oklch(95.0% 0.024 281.1)"] },
+      "dark-seal-tint": { "role": "primary", "displayName": "深色 · 章色淡底", "canonical": "oklch(29.5% 0.067 279.2)", "tonalRamp": ["oklch(15.0% 0.067 279.2)", "oklch(26.4% 0.067 279.2)", "oklch(37.9% 0.067 279.2)", "oklch(49.3% 0.067 279.2)", "oklch(60.7% 0.067 279.2)", "oklch(72.1% 0.067 279.2)", "oklch(83.6% 0.067 279.2)", "oklch(95.0% 0.023 279.2)"] },
+      "dark-rule": { "role": "neutral", "displayName": "深色 · 发丝线", "canonical": "oklch(29.5% 0.009 285.8)", "tonalRamp": ["oklch(15.0% 0.009 285.8)", "oklch(26.4% 0.009 285.8)", "oklch(37.9% 0.009 285.8)", "oklch(49.3% 0.009 285.8)", "oklch(60.7% 0.009 285.8)", "oklch(72.1% 0.009 285.8)", "oklch(83.6% 0.009 285.8)", "oklch(95.0% 0.009 285.8)"] },
+      "dark-rule-strong": { "role": "neutral", "displayName": "深色 · 重发丝线", "canonical": "oklch(37.9% 0.015 285.7)", "tonalRamp": ["oklch(15.0% 0.015 285.7)", "oklch(26.4% 0.015 285.7)", "oklch(37.9% 0.015 285.7)", "oklch(49.3% 0.015 285.7)", "oklch(60.7% 0.015 285.7)", "oklch(72.1% 0.015 285.7)", "oklch(83.6% 0.015 285.7)", "oklch(95.0% 0.015 285.7)"] },
+      "dark-amber": { "role": "status", "displayName": "深色 · 琥珀", "canonical": "oklch(78.8% 0.118 79.4)", "tonalRamp": ["oklch(15.0% 0.038 79.4)", "oklch(26.4% 0.056 79.4)", "oklch(37.9% 0.078 79.4)", "oklch(49.3% 0.102 79.4)", "oklch(60.7% 0.118 79.4)", "oklch(72.1% 0.118 79.4)", "oklch(83.6% 0.118 79.4)", "oklch(95.0% 0.044 79.4)"] },
+      "dark-red": { "role": "status", "displayName": "深色 · 朱红", "canonical": "oklch(76.3% 0.110 26.8)", "tonalRamp": ["oklch(15.0% 0.068 26.8)", "oklch(26.4% 0.108 26.8)", "oklch(37.9% 0.110 26.8)", "oklch(49.3% 0.110 26.8)", "oklch(60.7% 0.110 26.8)", "oklch(72.1% 0.110 26.8)", "oklch(83.6% 0.090 26.8)", "oklch(95.0% 0.024 26.8)"] },
+      "dark-red-tint": { "role": "status", "displayName": "深色 · 朱红底", "canonical": "oklch(28.3% 0.042 26.9)", "tonalRamp": ["oklch(15.0% 0.042 26.9)", "oklch(26.4% 0.042 26.9)", "oklch(37.9% 0.042 26.9)", "oklch(49.3% 0.042 26.9)", "oklch(60.7% 0.042 26.9)", "oklch(72.1% 0.042 26.9)", "oklch(83.6% 0.042 26.9)", "oklch(95.0% 0.024 26.9)"] },
+      "dark-selection": { "role": "neutral", "displayName": "深色 · 选中底", "canonical": "oklch(35.7% 0.092 279.1)", "tonalRamp": ["oklch(15.0% 0.092 279.1)", "oklch(26.4% 0.092 279.1)", "oklch(37.9% 0.092 279.1)", "oklch(49.3% 0.092 279.1)", "oklch(60.7% 0.092 279.1)", "oklch(72.1% 0.092 279.1)", "oklch(83.6% 0.082 279.1)", "oklch(95.0% 0.024 279.1)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "页面主标题（Display）", "purpose": "h1。首页用 clamp(28px, 8.2vw, 44px)；列表页 28 → 36 → 44px；条目详情 36 → 44px。拉丁字形始终是 400 的字面。" },
+      "headline": { "displayName": "区块标题（Headline）", "purpose": "区块标题行里的 h2，22px、行高 28px。专题正文里的 h2（600，28px）和图版名称（28–30px）也属这一档。" },
+      "title": { "displayName": "小节标题（Title）", "purpose": "专题正文里的 h3，18px，请求 600（只对中文生效）。相邻专题链接与空状态标题是 20px、400。" },
+      "body": { "displayName": "正文（Body）", "purpose": "16px、行高 1.6 的基准；说明 14–15px，专题正文 17px、行高 1.8、每个块最宽 612px。" },
+      "label": { "displayName": "标签与数据（Label）", "purpose": "JetBrains Mono 12px，字距 0.08em。相邻档位：11px 的 token-label（字距 0.16em，大写）与 13px 的按钮、页码、计数。" }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "color-transition", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "链接、列表行、图版、导航项的颜色过渡。" },
+      { "name": "button-color", "value": "100ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "按钮在实心与描边之间互换时的颜色过渡。" },
+      { "name": "chevron-turn", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "目录页窄屏筛选开关里的下箭头旋转 180°。" },
+      { "name": "stamp-turn", "value": "rotate 360deg 25s linear infinite", "purpose": "骑缝章外圈文字的慢转，全站唯一的循环动画。" },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "系统偏好“减少动态效果”时，所有动画与过渡的时长。" }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "container: 列表行", "value": "448px" },
+      { "name": "container: 对比表", "value": "832px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "实心按钮（Solid Button）",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "纸上的主要动作：实心墨块，悬停时变成描边。",
+      "html": "<button class='ds-btn ds-btn-solid' type='button'>访问官网<svg class='ds-btn-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 7h10v10'/><path d='M7 17 17 7'/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer; border: 0 solid transparent; border-radius: 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 13px; line-height: 1; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 100ms cubic-bezier(0.4, 0, 0.2, 1), outline-color 100ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-ico { width: 16px; height: 16px; flex-shrink: 0; } .ds-btn-solid { background: var(--ink); color: var(--paper); } .ds-btn-solid:hover { background: transparent; color: var(--ink); outline: 1px solid var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-btn:disabled { pointer-events: none; opacity: 0.5; }"
+    },
+    {
+      "name": "描边按钮（Outline Button）",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "次要动作，也是默认变体：1px 墨线描边，悬停时变成实心。",
+      "html": "<button class='ds-btn ds-btn-outline' type='button'>源码仓库</button> <button class='ds-btn ds-btn-outline' type='button'>文档</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer; border: 0 solid transparent; border-radius: 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 13px; line-height: 1; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 100ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--ink); } .ds-btn-outline:hover { background: var(--ink); color: var(--paper); } .ds-btn-outline:disabled:hover { background: transparent; color: var(--ink); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-btn:disabled { pointer-events: none; opacity: 0.5; }"
+    },
+    {
+      "name": "幽灵按钮（Ghost Button）",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "行内的次要动作：无边无底，悬停时落在一层章色淡底上。",
+      "html": "<button class='ds-btn ds-btn-ghost' type='button'>下线</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer; border: 0 solid transparent; border-radius: 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 13px; line-height: 1; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 100ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-ghost { background: transparent; color: var(--ink); } .ds-btn-ghost:hover { background: var(--seal-tint); color: var(--seal); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-btn:disabled { pointer-events: none; opacity: 0.5; }"
+    },
+    {
+      "name": "搜索框（Search Field）",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "全站的主要动作，所以静止时就是墨线描边；焦点是 2px 的章色焦点环。",
+      "html": "<form class='ds-search' role='search'><label class='ds-sr-only' for='ds-search-input'>搜索</label><svg class='ds-search-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m21 21-4.34-4.34'/><circle cx='11' cy='11' r='8'/></svg><input class='ds-search-input' id='ds-search-input' type='search' placeholder='搜索工具、专题、动态' autocomplete='off'></form>",
+      "css": ".ds-search { position: relative; width: 268px; } .ds-search-icon { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; } .ds-search-input { appearance: none; width: 100%; height: 36px; padding: 0 12px 0 36px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 36px; caret-color: var(--seal); } .ds-search-input::placeholder { color: var(--ink-3); opacity: 1; } .ds-search-input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--seal); } .ds-search-input::-webkit-search-cancel-button { appearance: none; } .ds-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }"
+    },
+    {
+      "name": "输入框（Text Field）",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "后台表单的输入框：静止时是重发丝线描边，获得焦点时描边变墨并套一圈章色焦点环。",
+      "html": "<label class='ds-field-label' for='ds-input'>名称</label><input class='ds-input' id='ds-input' placeholder='例如：Ollama'>",
+      "css": ".ds-field-label { display: block; font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 24px; font-weight: 500; color: var(--ink); } .ds-input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 24px; caret-color: var(--seal); } .ds-input::placeholder { color: var(--ink-3); opacity: 1; } .ds-input:focus { border-color: var(--ink); outline: none; } .ds-input:focus-visible { box-shadow: 0 0 0 2px var(--seal); } .ds-input[aria-invalid='true'] { border-color: var(--red); } .ds-input:disabled { cursor: not-allowed; opacity: 0.5; }"
+    },
+    {
+      "name": "顶栏（Site Bar）",
+      "kind": "nav",
+      "description": "1024px 起的一条吸顶栏：站名居左，等宽字的导航居中，搜索与主题切换居右。",
+      "html": "<header class='ds-nav'><a class='ds-nav-name' href='#'>Local AI Hub</a><nav class='ds-nav-links' aria-label='主导航'><a class='ds-nav-link' href='#' aria-current='page'>目录</a><a class='ds-nav-link' href='#'>技术方案</a><a class='ds-nav-link' href='#'>动态</a><a class='ds-nav-link' href='#'>关于</a></nav><div class='ds-nav-tools'><form class='ds-search' role='search'><label class='ds-sr-only' for='ds-nav-search'>搜索</label><svg class='ds-search-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m21 21-4.34-4.34'/><circle cx='11' cy='11' r='8'/></svg><input class='ds-search-input' id='ds-nav-search' type='search' placeholder='搜索工具、专题、动态'></form><button class='ds-theme' type='button' aria-label='切换到深色主题'><svg class='ds-theme-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/></svg></button></div></header>",
+      "css": ".ds-nav { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 24px; height: 72px; padding: 0 80px; border-bottom: 1px solid var(--rule-strong); background: var(--bar); color: var(--bar-fg); font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; } .ds-nav-name { justify-self: start; font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; } .ds-nav-links { display: flex; align-items: center; gap: 36px; } .ds-nav-link { display: inline-flex; padding: 8px 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 12px; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; color: var(--bar-muted); transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-link:hover { color: var(--ink); } .ds-nav-link[aria-current='page'] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--rule-strong); } .ds-nav-link[aria-current='page']:hover { text-decoration-color: var(--ink); } .ds-nav-link:focus-visible, .ds-nav-name:focus-visible, .ds-theme:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-nav-tools { justify-self: end; display: flex; align-items: center; width: 320px; gap: 8px; } .ds-search { position: relative; flex: 1 1 0; min-width: 0; } .ds-search-icon { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; } .ds-search-input { appearance: none; width: 100%; height: 36px; padding: 0 12px 0 36px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-size: 14px; line-height: 36px; caret-color: var(--seal); } .ds-search-input::placeholder { color: var(--ink-3); opacity: 1; } .ds-search-input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--seal); } .ds-search-input::-webkit-search-cancel-button { appearance: none; } .ds-theme { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-theme:hover { border-color: var(--rule-strong); } .ds-theme-ico { width: 18px; height: 18px; } .ds-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }"
+    },
+    {
+      "name": "标签（Tag）",
+      "kind": "chip",
+      "refersTo": "tag-seal",
+      "description": "类型、许可证、状态的等宽字小标签：不描边、不填色，只有文字颜色带含义。",
+      "html": "<span class='ds-tag ds-tag-neutral'>MIT</span> <span class='ds-tag ds-tag-seal'>已发布</span> <span class='ds-tag ds-tag-amber'>未发布</span> <span class='ds-tag ds-tag-red'>已拒绝</span> <span class='ds-tag ds-tag-solid'>精选</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border-radius: 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 12px; line-height: 20px; font-weight: 400; letter-spacing: 0.08em; } .ds-tag-neutral { color: var(--ink-3); } .ds-tag-seal { color: var(--seal); } .ds-tag-amber { color: var(--amber); } .ds-tag-red { color: var(--red); } .ds-tag-solid { padding: 0 6px; background: var(--ink); color: var(--paper); }"
+    },
+    {
+      "name": "已选的筛选条件（Active Filter Chip）",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "一层章色淡底的直角小片，右侧一枚叉；它是一个链接，点一下去掉这个条件。",
+      "html": "<a class='ds-chip' href='#'>分类：知识库与 RAG<svg class='ds-chip-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg><span class='ds-sr-only'>（点击移除这个条件）</span></a>",
+      "css": ".ds-chip { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 0; background: color-mix(in oklab, var(--seal-tint) 70%, transparent); color: var(--ink); font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; line-height: 20px; text-decoration: none; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-chip:hover { background: var(--seal-tint); } .ds-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-chip-ico { width: 14px; height: 14px; flex-shrink: 0; } .ds-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }"
+    },
+    {
+      "name": "图版（Plate）",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "全站唯一的卡片：直角、不填底色、四角有套准十字，里面是条目自己的四行数据。",
+      "html": "<div class='ds-plate-wrap'><a class='ds-plate' href='#'><span class='ds-crop ds-crop-tl' aria-hidden='true'></span><span class='ds-crop ds-crop-tr' aria-hidden='true'></span><span class='ds-crop ds-crop-bl' aria-hidden='true'></span><span class='ds-crop ds-crop-br' aria-hidden='true'></span><span class='ds-plate-index'>01</span><span class='ds-plate-name'>OpenCode</span><span class='ds-plate-tagline'>在终端里运行的开源编程代理，另有桌面版</span><span class='ds-plate-credits'><span class='ds-plate-row'><span class='ds-plate-label'>许可证</span><span class='ds-plate-value'>MIT</span></span><span class='ds-plate-row'><span class='ds-plate-label'>平台</span><span class='ds-plate-value'>3 个平台</span></span><span class='ds-plate-row'><span class='ds-plate-label'>算力</span><span class='ds-plate-value'>需要独立显卡</span></span><span class='ds-plate-row'><span class='ds-plate-label'>核实</span><span class='ds-plate-value'>2026年11月27日</span></span></span></a></div>",
+      "css": ".ds-plate-wrap { position: relative; width: 280px; padding: 7px; } .ds-plate { position: relative; display: flex; flex-direction: column; height: 100%; padding: 28px 24px 12px; border: 1px solid var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); text-decoration: none; font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-plate:hover { border-color: var(--ink); } .ds-plate:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-crop { position: absolute; width: 14px; height: 14px; pointer-events: none; color: var(--rule-strong); } .ds-crop::before { content: ''; position: absolute; top: 7px; left: 0; right: 0; height: 1px; background: currentColor; } .ds-crop::after { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: currentColor; } .ds-crop-tl { top: -7px; left: -7px; } .ds-crop-tr { top: -7px; right: -7px; } .ds-crop-bl { bottom: -7px; left: -7px; } .ds-crop-br { bottom: -7px; right: -7px; } .ds-plate-index { position: absolute; top: 12px; left: 14px; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 11px; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); } .ds-plate-name { display: block; max-width: 13rem; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-plate:hover .ds-plate-name { color: var(--seal); } .ds-plate-tagline { display: block; margin-top: 8px; font-size: 14px; line-height: 1.625; color: var(--ink-2); text-wrap: balance; } .ds-plate-credits { display: block; margin-top: auto; padding-top: 16px; } .ds-plate-row { display: flex; gap: 12px; padding: 2px 0; border-top: 1px solid var(--rule); font-size: 12px; line-height: 20px; } .ds-plate-label { width: 44px; flex-shrink: 0; letter-spacing: 0.08em; white-space: nowrap; color: var(--ink-3); } .ds-plate-value { min-width: 0; font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; color: var(--ink); font-variant-numeric: tabular-nums; text-wrap: pretty; }"
+    },
+    {
+      "name": "列表行（List Row）",
+      "kind": "custom",
+      "description": "清单里的一行：左边是条目，右边用一条竖向发丝线隔出一栏等宽字的数据；行随自己所在容器的宽度改变排法。",
+      "html": "<ul class='ds-list'><li class='ds-row'><div class='ds-row-grid'><div class='ds-row-main'><a class='ds-row-title' href='#'>Ollama</a><p class='ds-row-desc'>把模型下载、运行和 API 打包成一条命令的本地运行时</p></div><span class='ds-row-folio'><span class='ds-row-folio-narrow'>MIT · CPU 即可</span><span class='ds-row-folio-wide'>MIT</span><span class='ds-row-folio-wide'>macOS/Windows/Linux 等 4 个平台</span><span class='ds-row-folio-wide'>CPU 即可</span></span></div></li><li class='ds-row'><div class='ds-row-grid'><div class='ds-row-main'><a class='ds-row-title' href='#'>llama.cpp</a><p class='ds-row-desc'>加载 GGUF 模型的 C/C++ 推理引擎，多数本地运行工具的底座</p></div><span class='ds-row-folio'><span class='ds-row-folio-narrow'>MIT · CPU 即可</span><span class='ds-row-folio-wide'>MIT</span><span class='ds-row-folio-wide'>macOS/Windows/Linux 等 6 个平台</span><span class='ds-row-folio-wide'>CPU 即可</span></span></div></li></ul>",
+      "css": ".ds-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); font-family: var(--font-grotesk), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif; } .ds-row { container-type: inline-size; padding: 12px 0; border-bottom: 1px solid var(--rule); } .ds-row-grid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2px; } .ds-row-main { min-width: 0; } .ds-row-title { display: inline-block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; color: var(--ink); text-decoration: none; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-row:hover .ds-row-title { color: var(--seal); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--rule-strong); } .ds-row-title:hover { text-decoration-color: var(--ink); } .ds-row-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; } .ds-row-desc { margin: 2px 0 0; max-width: 64ch; font-size: 14px; line-height: 1.625; color: var(--ink-2); text-wrap: pretty; } .ds-row-folio { font-family: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC'; font-size: 13px; line-height: 24px; color: var(--ink-3); } .ds-row-folio-narrow { display: block; } .ds-row-folio-wide { display: none; } @container (min-width: 28rem) { .ds-row-grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; } .ds-row-folio { width: 256px; padding-left: 16px; border-left: 1px solid var(--rule); } .ds-row-folio-narrow { display: none; } .ds-row-folio-wide { display: block; text-wrap: pretty; } }"
+    },
+    {
+      "name": "骑缝章（Verify Stamp）",
+      "kind": "custom",
+      "description": "全站的标志性元素：一枚压在图版角上的长春花蓝圆章，写明这条内容核实于哪个月；外圈文字慢转。它是证据而不是控件，不响应鼠标。",
+      "html": "<div class='ds-seal-wrap'><svg class='ds-seal' viewBox='0 0 132 132' width='132' height='132' role='img' aria-label='核对于 2026.11'><circle cx='66' cy='66' r='65.25' fill='none' stroke='currentColor' stroke-width='1.5'/><circle cx='66' cy='66' r='37' fill='none' stroke='currentColor' stroke-width='1'/><g class='ds-seal-ring'><path id='ds-seal-arc' d='M66,18a48,48 0 1,1 -0.01,0' fill='none'/><text fill='currentColor' font-family='var(--font-jetbrains-mono), monospace' font-size='9' letter-spacing='3.2'><textPath href='#ds-seal-arc'>已核实 · VERIFIED · SOURCES CHECKED · </textPath></text></g><text x='66' y='61' text-anchor='middle' fill='currentColor' font-family='var(--font-grotesk), sans-serif' font-size='17' font-weight='600'>已核实</text><text x='66' y='83' text-anchor='middle' fill='currentColor' font-family='var(--font-jetbrains-mono), monospace' font-size='12' letter-spacing='1'>2026.11</text></svg></div>",
+      "css": ".ds-seal-wrap { display: inline-block; padding: 16px; } .ds-seal { display: block; color: var(--seal); rotate: -12deg; pointer-events: none; } .ds-seal-ring { transform-box: fill-box; transform-origin: center; animation: ds-seal-turn 25s linear infinite; } @keyframes ds-seal-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .ds-seal-ring { animation-duration: 0.01ms; animation-iteration-count: 1; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "设计年鉴的图版页",
+    "overview": "一张未涂布的近白纸，右上偏暖、左下偏绿。这张纸固定在视口上，所以无论页面多长，整张纸始终不中性。纸上只有墨、两级发丝线和一种强调色：长春花蓝的骑缝章。每个条目是一张\"图版\"——四角有套准十字，框里排着条目自己的信息，章压在角上、一半在框外，写明这条内容对照来源核实过、核实于哪个月。全站没有投影、没有圆角、没有斜体，层次全靠线：细线分行，重线分栏，墨线压住表格的上下沿和搜索框。\n\n访客把这张纸当作一份可用的目录来读：吸顶栏里是站名、导航、搜索和主题切换；往下是分类索引带、一行图版、几条被竖向发丝线分开的清单。数据（许可证、平台、算力门槛、日期、数量）一律用等宽字，成句的中文用系统黑体，拉丁字只有自托管的 Schibsted Grotesk 400 一档字面。密度中等偏紧：行靠发丝线分隔，不靠留白块；列表行的行高是 24px，上下留 10–12px。\n\n深色主题是同一张纸的负片：只换 `:root` 变量在 `.dark` 下的取值，纸墨对调，章色变浅。运动只用来反馈状态：颜色过渡 150ms、按钮 100ms；带装饰性的只有骑缝章——外圈文字 25 秒转一圈。明确不用的做法：带 logo 的卡片墙、整块染色的面板容器、投影、圆角、斜体、第二种强调色。",
+    "keyCharacteristics": [
+      "一张不中性的近白纸：右上偏暖、左下偏绿的两处径向色偏；深色主题是它的负片",
+      "两级发丝线加墨线承担所有分区：细线分行，重线分栏，墨线压住需要分量的边界",
+      "唯一强调色是长春花蓝的骑缝章，压在图版角上，一半在框外",
+      "所有矩形都是直角；圆只属于章、7px 的指示点和主题切换按钮的命中区",
+      "没有投影；层次靠线、实心墨块和纸面的色偏",
+      "一种拉丁字（Schibsted Grotesk，仅 400 一档）；中文用系统黑体；事实与标签用 JetBrains Mono",
+      "列表行按自己所在容器的宽度决定数据栏放在右边还是标题下方",
+      "专题正文每个块最宽 612px，只有对比表用满整栏"
+    ],
+    "rules": [
+      { "name": "The One-Seal Rule", "body": "唯一强调色：长春花蓝只做一件事——标出\"这条内容被核实过\"，以及由它延伸的强调（链接、悬停、当前项、选中的底色）。它是纸上的少数派，不铺成大面积底色，不引入第二套配色；琥珀和朱红只在表达状态时出现。", "section": "colors" },
+      { "name": "The Never-Black Rule", "body": "墨不是黑：文字和线用 `--ink`，全站没有 #000；深色主题是同一张纸的负片，纸墨对调之后同样不是纯白的 #fff。", "section": "colors" },
+      { "name": "The Same-Sheet Rule", "body": "同一张纸：深色主题只换 `:root` 变量在 `.dark` 下的取值。新组件只引用变量名，不写字面颜色，也不为深色主题单独写样式。", "section": "colors" },
+      { "name": "The Single-Weight Rule", "body": "一档字面：拉丁字只自托管了 400 一档，并且关掉了仿粗（`font-synthesis: none`）。标题请求 600 时，拉丁字形仍是 400 的字面，只有中文落到系统黑体的半粗——这是有意的，为了让中文标题和正文分得开。不要引入第二档拉丁字重，也不要换显示字体。", "section": "typography" },
+      { "name": "The Mono-Facts Rule", "body": "等宽字记事实：日期、数量、许可证、平台、算力门槛、排序依据、字段名、导航项一律用 JetBrains Mono（11–13px）；成句的中文说明一律用黑体。", "section": "typography" },
+      { "name": "The No-Italic Rule", "body": "不用斜体：`em`、`i`、`cite`、`var`、`address`、`dfn` 和所有标题都渲染成正体。强调只有一种写法——`strong`（600；正文里的拉丁字在 `strong` 内允许仿粗，否则英文词看不出差别）。", "section": "typography" },
+      { "name": "The Row-Follows-Its-Container Rule", "body": "行随容器：列表行的版式由行自己所在容器的宽度决定（分界 28rem），不看视口。同一个组件放进通栏的清单和 240px 左右的侧栏都不必改动，侧栏里的数据栏也不会把页面撑宽。给行加新的数据栏时沿用这套判断。", "section": "layout" },
+      { "name": "The Table-Escapes-The-Measure Rule", "body": "表格出栏：正文的每个块最宽 612px，只有对比表用满整栏，宽屏上才能逐列对照。表格所在的容器窄于 52rem 时，三列以上的表拆成条目，每格左边是列名、右边是取值；两列的表在手机上也放得下，不拆。", "section": "layout" },
+      { "name": "The One-Sticky-Row Rule", "body": "窄屏只吸一行：视口不到 1024px 时，吸顶的只有站名、搜索和主题切换那一行（57px），导航另起一行、随页面滚走，免得一直挡住约七分之一的屏幕。1024px 起合成一条 72px 的栏。专题小目录是唯一的第二层，而且只在 1024px 起吸顶。", "section": "layout" },
+      { "name": "The No-Shadow Rule", "body": "零阴影：不用投影、发光或模糊制造层次。要分出前后，就用线（细线、重线、墨线）、实心墨块，或者一个不透明的吸顶面。", "section": "elevation" },
+      { "name": "The Square-Corner Rule", "body": "直角：按钮、输入框、标签、已选条件、图版、翻页箭头、表格全部是直角。圆只属于三样东西——章、指示点、主题切换的命中区——不要再给别的元素加圆角。", "section": "shapes" },
+      { "name": "The Note-Beside-The-Title Rule", "body": "说明与标题同行：排序依据、数量、\"全部\"一类的出口和标题排在同一行，用等宽字、灰墨。顺序本身就是设计的一部分，所以它不是标题上方的一个小标签。", "section": "components" },
+      { "name": "The Seal-Names-No-One Rule", "body": "章上不署名：骑缝章和公开文案只写\"核实\"和日期，不写\"人工\"\"签字\"\"审核人\"。条目是对照官网、仓库和文档逐条核对出来的，没有签字人；如果将来要对外承诺人工签审，流程里得先真的加上这一步，再改章和文案。", "section": "components" }
+    ],
+    "dos": [
+      "Do 用两级发丝线分区：`--rule` 分行，`--rule-strong` 分栏和框住东西；只有需要分量的边界（表格的上下沿、主要输入框）才用 `--ink`。",
+      "Do 让每个条目图版带上它的核实证据：骑缝章，或者图版里的一行\"核实 + 日期\"；章压在右上角，一半在框外。",
+      "Do 把事实交给等宽字：日期、数量、许可证、平台、算力门槛、字段名、导航项用 JetBrains Mono（11–13px，字距 0.04–0.16em），成句的中文留给系统黑体。",
+      "Do 让列表行随容器：数据栏放在右边还是标题下方，由行所在容器的宽度（28rem）决定，放进侧栏也不改组件。",
+      "Do 把说明放在标题的同一行：排序依据、数量、\"全部\"一类的出口用 12px 等宽字、灰墨，和区块标题组成一行。",
+      "Do 标题和短说明用 `text-wrap: balance`，正文段落和列表描述用 `text-wrap: pretty`；中文标题里不能拆开的短语包进不换行的跨度。",
+      "Do 给每个交互元素两种状态：悬停变色（150ms）或变章色加下划线；键盘焦点是 2px 墨色外框（偏移 3px），文本输入是 2px 章色焦点环。",
+      "Do 图标只用 lucide 线性图标，描边 1.5，14–20px，对读屏软件隐藏，旁边带可见的文字。",
+      "Do 加载时用点阵占位，形状和要替换的内容一致；空状态用一段话讲清情况并给出下一步。",
+      "Do 深色主题只改变量的取值；新组件里只引用变量名，不写字面颜色。"
+    ],
+    "donts": [
+      "Don't 给任何矩形加圆角。圆只属于骑缝章、7px 的指示点和主题切换按钮的命中区。",
+      "Don't 用投影、发光或模糊制造层次——全站没有一处阴影。",
+      "Don't 引入第二种强调色，或把长春花蓝铺成大面积底色；琥珀与朱红只表达状态。",
+      "Don't 用 #000 或 #fff：墨是 `--ink`，纸是 `--paper`。",
+      "Don't 做带 logo 的卡片墙或整块染色的面板容器；条目是带套准十字的图版，分区靠线。",
+      "Don't 用斜体，也不要给拉丁字换更粗的字重——字体只自托管了 400 一档，`strong` 里的仿粗是唯一的例外。",
+      "Don't 在标题的上方另起一行小标签；等宽字的小标签只作为一组或一栏的标题出现（筛选组、页脚栏目、\"本文小节\"）。",
+      "Don't 在骑缝章或公开文案里写\"人工\"\"签字\"\"审核人\"；只写\"核实\"和日期。"
+    ]
+  }
+}

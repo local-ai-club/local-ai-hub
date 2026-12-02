@@ -1,0 +1,246 @@
+{
+  "category": "resources",
+  "tools": [
+    {
+      "slug": "hugging-face",
+      "name": "Hugging Face",
+      "tagline": "托管开源模型与数据集的 Hub，按格式筛出能在本地跑的模型",
+      "summary": "Hugging Face 是托管模型、数据集和 Space 的平台，Qwen 等开源模型的官方权重就发布在这里。对本地玩家来说，关键在筛选器：模型列表可以按 GGUF、MLX 等库格式过滤，也能按 Ollama、llama.cpp 等应用过滤；GGUF 模型卡会逐档列出量化文件的体积。平台持续更新，浏览和下载公开模型免费，付费的 PRO 档增加的是存储配额、推理额度这类东西。",
+      "bestFor": "想找某个模型的 GGUF 权重、核对许可证和量化文件大小的人",
+      "highlights": [
+        "模型列表可按 GGUF、MLX 等格式，以及 Ollama、llama.cpp 等应用过滤",
+        "GGUF 模型卡逐档标出文件体积，如 Qwen3-8B 的 Q4_K_M 为 5.03 GB",
+        "浏览和下载公开模型免费；PRO 档 9 美元/月，主要增加存储与推理额度"
+      ],
+      "platforms": ["web"],
+      "license": "专有软件",
+      "isOpenSource": false,
+      "pricing": "freemium",
+      "hardware": "none",
+      "websiteUrl": "https://huggingface.co/models",
+      "docsUrl": "https://huggingface.co/docs/hub/index",
+      "topics": ["getting-started", "quantization-formats"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://huggingface.co/models",
+        "https://huggingface.co/pricing",
+        "https://huggingface.co/unsloth/Qwen3-8B-GGUF"
+      ]
+    },
+    {
+      "slug": "artificial-analysis",
+      "name": "Artificial Analysis",
+      "tagline": "独立评测站，对比模型质量、速度、价格与本地硬件推理表现",
+      "summary": "Artificial Analysis 是一家独立评测机构，给语言模型打 Intelligence Index 分，并列出每个任务的耗时和成本。和靠投票排名的 Arena 不同，分数出自统一环境下的自测。模型表可只看开放权重模型并按参数量对比；硬件榜用 4-bit 量化的 GGUF 构建在真机上测速，覆盖笔记本、工作站和手机。数据持续更新，公开榜单免费，Pro 订阅卖的是 API 和数据导出。",
+      "bestFor": "想在选开放权重模型或买硬件前，先看统一条件下对比数据的人",
+      "highlights": [
+        "Intelligence Index 来自自跑评测，模型表可只看开放权重模型",
+        "笔记本与工作站榜在 RTX 5090、M5 Pro MacBook Pro 等 5 套真机上实测",
+        "公开榜单免费；Pro 档 417 美元/月/席位，含 API 与数据导出"
+      ],
+      "platforms": ["web"],
+      "license": "专有软件",
+      "isOpenSource": false,
+      "pricing": "freemium",
+      "hardware": "none",
+      "websiteUrl": "https://artificialanalysis.ai/",
+      "docsUrl": "https://artificialanalysis.ai/methodology",
+      "topics": ["hardware-guide", "getting-started"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://artificialanalysis.ai/",
+        "https://artificialanalysis.ai/pricing",
+        "https://artificialanalysis.ai/hardware-inference-stack/laptops-workstations"
+      ]
+    },
+    {
+      "slug": "mteb",
+      "name": "MTEB",
+      "tagline": "嵌入模型评测框架与榜单，选 RAG 用的向量模型时看它",
+      "summary": "MTEB 既是评测嵌入模型的 Python 包，也是对应的公开榜单。它按检索、重排、聚类、语义相似度等任务分别计分，不只是一个总分。榜单入口是 leaderboard.mteb.org，首页按参数规模分档列出各档排名靠前的模型，另有 MTEB(cmn, v1) 中文专榜。框架 Apache-2.0 开源，仍在密集提交，pip install mteb 即可在本机复跑，全部免费。",
+      "bestFor": "搭本地 RAG 时要挑嵌入模型或重排模型的人",
+      "highlights": [
+        "榜单首页按 >5B、1B–5B、500M–1B、<500M 分档列出各组排名靠前的模型",
+        "有中文专榜 MTEB(cmn, v1)，覆盖检索、重排、聚类等 6 类任务",
+        "评测框架 Apache-2.0 开源，pip install mteb 即可在本机复跑"
+      ],
+      "platforms": ["web", "macos", "linux", "windows"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "none",
+      "hardwareNote": "看榜单不占本地算力；自己用 mteb 包评测时，需要在本机加载被测的嵌入模型。",
+      "websiteUrl": "https://leaderboard.mteb.org/",
+      "repoUrl": "https://github.com/embeddings-benchmark/mteb",
+      "docsUrl": "https://docs.mteb.org/",
+      "topics": ["local-rag"],
+      "featured": true,
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://leaderboard.mteb.org/",
+        "https://github.com/embeddings-benchmark/mteb",
+        "https://github.com/embeddings-benchmark/mteb/commits/main"
+      ]
+    },
+    {
+      "slug": "lmarena",
+      "name": "Arena（原 LMArena）",
+      "tagline": "靠真人盲测投票给模型排名的评测平台，2026 年由 LMArena 改名而来",
+      "summary": "Arena 就是之前的 LMArena，更早叫 Chatbot Arena。榜单来自对战：提一个问题，拿到两个匿名模型的回答，投票后揭晓身份。跑分榜看的是题库正确率，这里反映的是真人偏好，另有 Style Control 分析，把回答长度和 markdown 格式纳入回归，以校正排版的影响。2026 年 1 月 28 日改名并迁到 arena.ai，旧域名仍会跳转。浏览和投票免费。",
+      "bestFor": "想知道真实用户更偏好哪个模型，尤其是写代码和生成网页这类任务",
+      "highlights": [
+        "对战时两个模型匿名，投票后才揭晓身份，排名用 Bradley-Terry 回归计算",
+        "榜单分文本、WebDev、Vision、文生图、文生视频、Search 等类目",
+        "2026-01-28 由 LMArena 改名，旧域名 lmarena.ai 至今 301 跳转"
+      ],
+      "platforms": ["web"],
+      "license": "专有软件",
+      "isOpenSource": false,
+      "pricing": "free",
+      "hardware": "none",
+      "websiteUrl": "https://arena.ai/leaderboard",
+      "docsUrl": "https://arena.ai/how-it-works",
+      "topics": ["getting-started"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://arena.ai/leaderboard",
+        "https://arena.ai/blog/lmarena-is-now-arena",
+        "https://arena.ai/blog/style-control/"
+      ]
+    },
+    {
+      "slug": "llm-stats",
+      "name": "LLM Stats",
+      "tagline": "汇总公开 benchmark 成绩的模型排行，可只看开放权重模型",
+      "summary": "LLM Stats 是一个模型排行站，把 GPQA、SWE-Bench Verified 等公开成绩和 API 实测的速度、价格并进一张表，折算成综合分。分数主要汇总厂商公布和第三方评测的结果，并标注来源。站点单独有一张开放权重模型榜，但表里的速度和价格都是托管 API 的口径，不反映本地推理。榜单持续更新、免费，另有面向企业的数据 API 和定制评测服务。",
+      "bestFor": "想快速查某个开放权重模型的公开成绩、上下文长度和 API 价格的人",
+      "highlights": [
+        "单独的 Open LLM Leaderboard 只列公开权重、可自托管的模型",
+        "综合分聚合 GPQA、SWE-Bench Verified 等成绩，方法论页注明来源与分级",
+        "速度和价格列取自托管 API，页面不含本地硬件或显存信息"
+      ],
+      "platforms": ["web"],
+      "license": "专有软件",
+      "isOpenSource": false,
+      "pricing": "free",
+      "hardware": "none",
+      "websiteUrl": "https://llm-stats.com/",
+      "docsUrl": "https://llm-stats.com/methodology/llm-stats-score",
+      "topics": ["getting-started"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://llm-stats.com/",
+        "https://llm-stats.com/leaderboards/open-llm-leaderboard",
+        "https://llm-stats.com/methodology/llm-stats-score"
+      ]
+    },
+    {
+      "slug": "accurate-gguf-vram-calculator",
+      "name": "Accurate GGUF Memory Calculator",
+      "tagline": "粘贴 GGUF 链接，按 GPU 层数和上下文长度估算显存占用",
+      "summary": "这是 text-generation-webui 作者 oobabooga 放在 Hugging Face 上的网页小工具。填入 GGUF 文件地址，它只读取文件头元数据，再按 GPU 层数、上下文长度和 KV cache 类型算出显存占用。公式在 llama.cpp 的近两万次实测上拟合而来，结果另加一道保守余量。MIT 许可，源码在 Space 内，2026 年 8 月仍有更新，免费使用。",
+      "bestFor": "显存紧张，想知道某个 GGUF 该把多少层放到显卡上的人",
+      "highlights": [
+        "公式由 llama.cpp 的 19,517 次显存实测拟合，中位绝对误差 365 MiB",
+        "只读取 GGUF 文件开头约 25 MB 元数据，不必下载整个模型",
+        "可调 GPU 层数、最长 262144 的上下文和三种 KV cache 类型"
+      ],
+      "platforms": ["web"],
+      "license": "MIT",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "none",
+      "hardwareNote": "计算在网页端完成；公式用 NVIDIA 显卡上 llama.cpp 的实测数据拟合。",
+      "websiteUrl": "https://huggingface.co/spaces/oobabooga/accurate-gguf-vram-calculator",
+      "docsUrl": "https://oobabooga.github.io/blog/posts/gguf-vram-formula/",
+      "topics": ["hardware-guide", "quantization-formats", "inference-engines"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://huggingface.co/spaces/oobabooga/accurate-gguf-vram-calculator",
+        "https://oobabooga.github.io/blog/posts/gguf-vram-formula/",
+        "https://huggingface.co/spaces/oobabooga/accurate-gguf-vram-calculator/commits/main"
+      ]
+    },
+    {
+      "slug": "willitrun-ai",
+      "name": "Will It Run AI",
+      "tagline": "检测你的显卡或 Mac，列出能跑的本地模型并估算速度",
+      "summary": "Will It Run AI 只回答一个问题：你这台机器能跑什么。它用浏览器的 WebGPU 或 WebGL 识别显卡，也可手动选硬件，然后列出能跑的 LLM、图像和视频模型，给出分项显存、推荐量化和预估 tok/s。这些数字由公开规格按公式推算，并非逐个实测。Lab 栏目公布其在 AMD Strix Halo 上的开源实测。2026 年 2 月上线，有中文界面，免费。",
+      "bestFor": "还没想好下哪个模型，想先按自己的显卡或内存看候选的人",
+      "highlights": [
+        "通过 WebGPU 或 WebGL 在浏览器内识别显卡，也可手动选择硬件",
+        "每个模型分别给出权重、KV cache、运行时开销和安全余量的显存",
+        "Lab 栏目在 AMD Strix Halo 上做开源实测，最近更新于 2026 年 10 月"
+      ],
+      "platforms": ["web"],
+      "license": "专有软件",
+      "isOpenSource": false,
+      "pricing": "free",
+      "hardware": "none",
+      "websiteUrl": "https://willitrunai.com/",
+      "docsUrl": "https://willitrunai.com/why-it-works",
+      "topics": ["hardware-guide", "getting-started"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://willitrunai.com/",
+        "https://willitrunai.com/why-it-works",
+        "https://willitrunai.com/about"
+      ]
+    },
+    {
+      "slug": "self-llm",
+      "name": "self-llm（开源大模型食用指南）",
+      "tagline": "Datawhale 的中文教程，教你本地部署和微调开源大模型",
+      "summary": "《开源大模型食用指南》是 Datawhale 维护的中文教程仓库，按环境配置、部署、微调三步讲开源模型怎么落地。它按模型逐个写步骤，从 Qwen、GLM 到 Llama、gpt-oss 都有对应教程。它还按硬件开了专区：AMD ROCm、昇腾 NPU、摩尔线程 MUSA、Apple M 系列。Apache-2.0 开源，免费，2026 年仍有新教程合并。",
+      "bestFor": "想跟着中文步骤在自己机器上跑通国产开源模型的初学者",
+      "highlights": [
+        "README 自述覆盖 50 多个模型，每个都给出部署与微调步骤",
+        "设有 AMD ROCm、昇腾 NPU、摩尔线程 MUSA、Apple M 系列专区",
+        "Apache-2.0 开源，2026 年 10 月底仍在合并新硬件平台的教程"
+      ],
+      "platforms": ["web"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "none",
+      "websiteUrl": "https://github.com/datawhalechina/self-llm",
+      "repoUrl": "https://github.com/datawhalechina/self-llm",
+      "topics": ["getting-started", "inference-engines"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/datawhalechina/self-llm",
+        "https://github.com/datawhalechina/self-llm/commits/master"
+      ]
+    },
+    {
+      "slug": "smol-course",
+      "name": "smol course",
+      "tagline": "Hugging Face 的免费课程，教你在本地微调和对齐小模型",
+      "summary": "smol course 是 Hugging Face 出的实操课，围绕 SmolLM3 和 SmolVLM2 两个小模型，按指令微调、评测、偏好对齐、视觉语言模型几个单元往下讲。课程写明多数本地机器能跑、不依赖付费服务，认证也免费。它更适合已经能跑模型、想进一步改造模型的人，而不是第一次部署。英、西、日、韩、葡、越六个语言版本，暂无中文。内容以 Apache-2.0 开源，近期提交以维护为主。",
+      "bestFor": "已经能在本地运行模型，想学指令微调、DPO 等对齐方法的人",
+      "highlights": [
+        "围绕 SmolLM3 和 SmolVLM2，单元涵盖指令微调、评测、偏好对齐",
+        "课程写明多数本地机器可运行、不依赖付费服务，认证流程免费",
+        "units 目录含英、西、日、韩、葡、越六个语言版本，没有中文"
+      ],
+      "platforms": ["web"],
+      "license": "Apache-2.0",
+      "isOpenSource": true,
+      "pricing": "open",
+      "hardware": "none",
+      "hardwareNote": "课程本身不占算力；做练习时要在本机加载 SmolLM3 等小模型，官方称多数机器可跑。",
+      "websiteUrl": "https://github.com/huggingface/smol-course",
+      "repoUrl": "https://github.com/huggingface/smol-course",
+      "docsUrl": "https://huggingface.co/smol-course",
+      "topics": ["getting-started"],
+      "verifiedAt": "2026-11-27",
+      "evidence": [
+        "https://github.com/huggingface/smol-course",
+        "https://huggingface.co/smol-course",
+        "https://github.com/huggingface/smol-course/commits/main"
+      ]
+    }
+  ]
+}

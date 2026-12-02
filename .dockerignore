@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.git
+.pgdata
+.impeccable
+.zcode
+
+# 密钥绝不进入镜像
+.env
+.env.*
+!.env.example
+
+# 调研草稿和测试不需要参与构建
+content/seed/drafts
+tests
+*.log
