@@ -49,11 +49,12 @@ web
 
 明确未决：
 
-- 站点名称。当前使用占位名 Local AI Hub，集中在一处配置。
 - 域名。
 - 站方每天能投入的审核时间上限。
 
 ## Brand Commitments
+
+站名已定为 Local AI Club（2026-12-02 用户确认），与 GitHub 组织同名，集中在 `src/lib/site.ts` 一处。
 
 没有已确认的品牌资产、标志或字体授权。
 
