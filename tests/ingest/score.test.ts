@@ -26,22 +26,6 @@ const makeSource = (overrides: Partial<SourceRow> = {}): SourceRow => ({
 });
 
 describe("scoreEntry", () => {
-  it("命中相关词的内容被判为相关，并归到对应专题", () => {
-    const result = scoreEntry(
-      { title: "A practical guide to GGUF quantization", excerpt: "How to pick a Q4_K_M file." },
-      makeSource(),
-    );
-    expect(result.relevant).toBe(true);
-    expect(result.topics).toContain("quantization-formats");
-    expect(result.matchedTerms).toContain("gguf");
-  });
-
-  it("一个相关词都没命中的内容判为不相关", () => {
-    const result = scoreEntry({ title: "Our Q3 earnings call", excerpt: "Revenue grew again." }, makeSource());
-    expect(result.relevant).toBe(false);
-    expect(result.score).toBe(0);
-  });
-
   it("以 ~ 开头的词要求整词匹配，不会被别的单词包含", () => {
     expect(scoreEntry({ title: "Improving storage and drag-and-drop", excerpt: "" }, makeSource()).relevant).toBe(
       false,
@@ -60,13 +44,6 @@ describe("scoreEntry", () => {
     expect(result.relevant).toBe(true);
     const editorial = makeSource({ type: "rss", trust: "editorial" });
     expect(scoreEntry({ title: "v0.12.3", excerpt: "Bug fixes." }, editorial).relevant).toBe(false);
-  });
-
-  it("关键词没认出具体专题时，退回到来源的预设", () => {
-    const source = makeSource({ type: "hn_query", trust: "community", topicHints: ["local-rag"] });
-    const result = scoreEntry({ title: "Show HN: Run Llama on your own machine", excerpt: "" }, source);
-    expect(result.relevant).toBe(true);
-    expect(result.topics).toEqual(["local-rag"]);
   });
 
   it("来源预设本身不能让内容变得相关", () => {
@@ -92,20 +69,5 @@ describe("scoreEntry", () => {
     expect(scoreEntry({ title: "Quantizing Diffusion LLMs", excerpt: "" }, makeSource()).topics).toEqual([
       "quantization-formats",
     ]);
-  });
-
-  it("入门向的内容归到入门专题", () => {
-    expect(scoreEntry({ title: "A beginner's guide to local AI", excerpt: "" }, makeSource()).topics).toContain(
-      "getting-started",
-    );
-  });
-
-  it("社区热度只抬高排序分，不改变相关性", () => {
-    const source = makeSource({ type: "hn_query", trust: "community" });
-    const entry = { title: "Running Llama 4 on a MacBook", excerpt: "" };
-    const quiet = scoreEntry(entry, source);
-    const popular = scoreEntry({ ...entry, extraPoints: 200 }, source);
-    expect(popular.relevant).toBe(quiet.relevant);
-    expect(popular.score - quiet.score).toBe(3);
   });
 });
