@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  renderCloudflareHeaders,
+  renderStaticFeedXml,
+  renderStaticRobotsTxt,
+  renderStaticSitemapXml,
+} from "@/modules/static/export-data";
+import type { StaticFeedRecord } from "@/modules/static/types";
+
+const SAMPLE_FEED: StaticFeedRecord[] = [
+  {
+    id: 1,
+    sourceId: 10,
+    url: "https://example.com/ollama-release",
+    title: "Ollama v0.40.20",
+    titleZh: "Ollama 发布 v0.40.20，改进量化推理性能",
+    excerpt: "Improved GGUF quantization speed.",
+    summaryZh: "提升 GGUF 量化推理速度并修复内存问题。",
+    author: null,
+    publishedAt: "2026-12-01T10:00:00.000Z",
+    itemType: "release",
+    score: 8,
+    isFeatured: false,
+    topicSlugs: ["inference-engines", "quantization-formats"],
+    sourceName: "Ollama",
+    sourceTrust: "official",
+    searchTitle: "",
+    searchBody: "",
+  },
+];
+
+describe("static SEO & headers renderers", () => {
+  it("生成合法的 feed.xml、sitemap.xml、robots.txt 与 Cloudflare _headers", () => {
+    const rss = renderStaticFeedXml(
+      [...SAMPLE_FEED, { ...SAMPLE_FEED[0]!, id: 3, url: "https://example.com/no-date", publishedAt: null }],
+      "https://local-ai.guoxudong.io",
+    );
+    expect(rss).toContain("<rss version=\"2.0\"");
+    expect(rss).toContain("Ollama 发布 v0.40.20");
+    expect(rss).toContain("https://local-ai.guoxudong.io/feed.xml");
+    expect(rss).not.toContain("<pubDate></pubDate>");
+
+    const sitemap = renderStaticSitemapXml(
+      {
+        tools: [{ slug: "ollama", updatedAt: new Date("2026-11-01T00:00:00.000Z") }],
+        topics: [{ slug: "quantization-formats", updatedAt: new Date("2026-11-10T00:00:00.000Z") }],
+      },
+      "https://local-ai.guoxudong.io",
+    );
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/tools/ollama");
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/topics/quantization-formats");
+
+    const robots = renderStaticRobotsTxt("https://local-ai.guoxudong.io");
+    expect(robots).toContain("Disallow: /admin");
+    expect(robots).toContain("Sitemap: https://local-ai.guoxudong.io/sitemap.xml");
+
+    const previewRobots = renderStaticRobotsTxt("https://local-ai.guoxudong.io", true);
+    expect(previewRobots).toContain("Disallow: /");
+    expect(previewRobots).not.toContain("Sitemap:");
+
+    const headers = renderCloudflareHeaders();
+    expect(headers).toContain("X-Frame-Options: DENY");
+    expect(headers).toContain("X-Content-Type-Options: nosniff");
+    expect(headers).not.toContain("X-Robots-Tag:");
+
+    const previewHeaders = renderCloudflareHeaders(true);
+    expect(previewHeaders).toContain("X-Robots-Tag: noindex, nofollow");
+  });
+});
