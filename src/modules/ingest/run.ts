@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 
 import { feedItems, ingestRuns, sources, type Database } from "@/db";
 import type { FeedItemStatus } from "@/modules/content/contracts";
@@ -10,14 +10,13 @@ import { rssAdapter, type AdapterContext } from "./adapters/rss";
 import { errorMessage } from "./http";
 import { canonicalizeUrl, dedupeKeyFor, htmlToText, titleKeyFor, truncate } from "./normalize";
 import { scoreEntry } from "./score";
-import { refreshStars, titleSeenRecently } from "./store";
+import { findRecentTitleKeys, refreshStars } from "./store";
 import type { IngestSummary, RawEntry, SourceRow } from "./types";
 
 export interface IngestOptions {
   trigger: "manual" | "cron";
   now?: Date;
   githubToken?: string | null;
-  /** 同时抓取的来源数。 */
   concurrency?: number;
 }
 
@@ -26,9 +25,7 @@ type NewFeedItem = typeof feedItems.$inferInsert;
 const DAY_MS = 86_400_000;
 const EXCERPT_LENGTH = 400;
 const DEFAULT_CONCURRENCY = 4;
-const POSTGRES_UNIQUE_VIOLATION = "23505";
-
-/** 首次抓取往回看的天数。之后每次都多看几天，覆盖时区误差和迟到的内容。 */
+const INSERT_BATCH_SIZE = 200;
 const FIRST_RUN_LOOKBACK_DAYS = 10;
 
 function lookbackDaysFor(source: SourceRow, now: Date): number {
@@ -56,7 +53,6 @@ function pointsOf(extra: RawEntry["extra"]): number | undefined {
   return typeof points === "number" ? points : undefined;
 }
 
-/** 固定并发数地跑完一批任务，结果按输入顺序返回。 */
 async function runPool<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
@@ -70,38 +66,25 @@ async function runPool<T, R>(items: T[], limit: number, worker: (item: T) => Pro
   return results;
 }
 
-interface SourceOutcome {
+interface SourceFetchResult {
   source: SourceRow;
   status: "ok" | "error";
-  itemCount: number;
+  entries: RawEntry[];
   error: string | null;
 }
 
-/**
- * 把一条原始内容变成待写入的记录。返回 null 表示这次不要写入（地址重复、标题重复或信息不全）。
- */
-async function toFeedItem(
-  db: Database,
-  raw: RawEntry,
-  source: SourceRow,
-  now: Date,
-  seenUrls: Set<string>,
-): Promise<{ item: NewFeedItem | null; duplicate: boolean }> {
-  const url = raw.url.trim();
-  if (!/^https?:\/\//i.test(url)) return { item: null, duplicate: false };
+interface PreparedEntry {
+  source: SourceRow;
+  raw: RawEntry;
+  url: string;
+  canonicalUrl: string;
+  dedupeKey: string;
+  title: string;
+  titleKey: string | null;
+}
 
-  const canonicalUrl = canonicalizeUrl(url);
-  const dedupeKey = dedupeKeyFor(canonicalUrl);
-  if (seenUrls.has(dedupeKey)) return { item: null, duplicate: true };
-  seenUrls.add(dedupeKey);
-
-  // 标题里常有转义的实体甚至内联标签，统一成纯文本。
-  const title = htmlToText(raw.title).replace(/\s+/g, " ").trim();
-  if (!title) return { item: null, duplicate: false };
-
-  const titleKey = titleKeyFor(title);
-  if (titleKey && (await titleSeenRecently(db, titleKey, now))) return { item: null, duplicate: true };
-
+function buildFeedItem(prepared: PreparedEntry, now: Date): NewFeedItem {
+  const { source, raw, url, canonicalUrl, dedupeKey, title, titleKey } = prepared;
   const excerpt = truncate(htmlToText(raw.content), EXCERPT_LENGTH);
   const scored = scoreEntry({ title, excerpt, extraPoints: pointsOf(raw.extra) }, source);
   const minScore = source.minScore ?? 0;
@@ -115,38 +98,34 @@ async function toFeedItem(
     status = "rejected";
     rejectReason = "low-score";
   } else {
-    status = source.autoApprove && scored.autoApprovable ? "approved" : "pending";
+    status = source.autoApprove ? "approved" : "pending";
   }
 
-  // 发布时间明显超前于现在的，多半是来源的时区或格式问题，宁可不显示。
   const publishedAt =
     raw.publishedAt && raw.publishedAt.getTime() <= now.getTime() + DAY_MS ? raw.publishedAt : null;
 
   return {
-    item: {
-      sourceId: source.id,
-      externalId: raw.externalId,
-      url,
-      canonicalUrl,
-      dedupeKey,
-      title,
-      titleKey,
-      excerpt,
-      author: raw.author,
-      publishedAt,
-      itemType: raw.itemType,
-      score: scored.score,
-      status,
-      rejectReason,
-      topicSlugs: scored.topics,
-      approvedAt: status === "approved" ? now : null,
-      decidedAt: status === "pending" ? null : now,
-      raw: { ...raw.extra, matchedTerms: scored.matchedTerms },
-      searchTitle: toSearchField(title),
-      searchBody: toSearchField(excerpt),
-      createdAt: now,
-    },
-    duplicate: false,
+    sourceId: source.id,
+    externalId: raw.externalId,
+    url,
+    canonicalUrl,
+    dedupeKey,
+    title,
+    titleKey,
+    excerpt,
+    author: raw.author,
+    publishedAt,
+    itemType: raw.itemType,
+    score: scored.score,
+    status,
+    rejectReason,
+    topicSlugs: scored.topics,
+    approvedAt: status === "approved" ? now : null,
+    decidedAt: status === "pending" ? null : now,
+    raw: { ...raw.extra, matchedTerms: scored.matchedTerms },
+    searchTitle: toSearchField(title),
+    searchBody: toSearchField(excerpt),
+    createdAt: now,
   };
 }
 
@@ -168,10 +147,6 @@ function emptySummary(runId: number, startedAt: Date): IngestSummary {
   };
 }
 
-/**
- * 跑一轮抓取：拉取所有启用的来源，归一化、去重、打分后写入。
- * 这个函数不依赖 Next.js，命令行脚本和定时接口都调用它。
- */
 export async function runIngest(db: Database, options: IngestOptions): Promise<IngestSummary> {
   const now = options.now ?? new Date();
   const startedAt = new Date();
@@ -185,67 +160,108 @@ export async function runIngest(db: Database, options: IngestOptions): Promise<I
     const enabledSources = await db.select().from(sources).where(eq(sources.enabled, true)).orderBy(asc(sources.id));
     summary.sourceCount = enabledSources.length;
 
+    const fetchedResults = await runPool(
+      enabledSources,
+      options.concurrency ?? DEFAULT_CONCURRENCY,
+      async (source): Promise<SourceFetchResult> => {
+        try {
+          const context: AdapterContext = { now, lookbackDays: lookbackDaysFor(source, now) };
+          const entries = await adapterFor(source)(source, context);
+          return { source, status: "ok", entries, error: null };
+        } catch (error) {
+          return { source, status: "error", entries: [], error: errorMessage(error) };
+        }
+      },
+    );
+
     const seenUrls = new Set<string>();
-    const candidates: NewFeedItem[] = [];
-
-    const outcomes = await runPool(enabledSources, options.concurrency ?? DEFAULT_CONCURRENCY, async (source) => {
-      try {
-        const context: AdapterContext = { now, lookbackDays: lookbackDaysFor(source, now) };
-        const entries = await adapterFor(source)(source, context);
-        let itemCount = 0;
-        for (const raw of entries) {
-          const { item, duplicate } = await toFeedItem(db, raw, source, now, seenUrls);
-          if (duplicate) summary.duplicates++;
-          if (item) {
-            candidates.push(item);
-            itemCount++;
-          }
-        }
-        summary.fetched += entries.length;
-        summary.sourcesOk++;
-        return { source, status: "ok", itemCount, error: null } satisfies SourceOutcome;
-      } catch (error) {
-        summary.errors.push({ source: source.name, message: errorMessage(error) });
-        return { source, status: "error", itemCount: 0, error: errorMessage(error) } satisfies SourceOutcome;
+    const prepared: PreparedEntry[] = [];
+    for (const result of fetchedResults) {
+      if (result.status === "error") {
+        summary.errors.push({ source: result.source.name, message: result.error ?? "未知错误" });
+        continue;
       }
-    });
-
-    for (const item of candidates) {
-      try {
-        const inserted = await db
-          .insert(feedItems)
-          .values(item)
-          .onConflictDoNothing({ target: feedItems.dedupeKey })
-          .returning({ id: feedItems.id, status: feedItems.status });
-        if (inserted.length === 0) {
-          summary.duplicates++;
-        } else {
-          summary.inserted++;
-          const status = inserted[0]?.status;
-          if (status === "pending") summary.pending++;
-          else if (status === "approved") summary.autoApproved++;
-          else summary.rejected++;
-        }
-      } catch (error) {
-        // 同一来源里 guid 相同但地址变了的情况，会撞上 (source_id, external_id) 的唯一约束。
-        if ((error as { code?: string }).code === POSTGRES_UNIQUE_VIOLATION) {
+      summary.sourcesOk++;
+      summary.fetched += result.entries.length;
+      for (const raw of result.entries) {
+        const url = raw.url.trim();
+        if (!/^https?:\/\//i.test(url)) continue;
+        const canonicalUrl = canonicalizeUrl(url);
+        const dedupeKey = dedupeKeyFor(canonicalUrl);
+        if (seenUrls.has(dedupeKey)) {
           summary.duplicates++;
           continue;
         }
-        throw error;
+        seenUrls.add(dedupeKey);
+
+        const title = htmlToText(raw.title).replace(/\s+/g, " ").trim();
+        if (!title) continue;
+        prepared.push({
+          source: result.source,
+          raw,
+          url,
+          canonicalUrl,
+          dedupeKey,
+          title,
+          titleKey: titleKeyFor(title),
+        });
       }
     }
 
-    for (const outcome of outcomes) {
-      await db
-        .update(sources)
-        .set({
-          lastFetchedAt: now,
-          lastStatus: outcome.status,
-          lastError: outcome.error,
-          lastItemCount: outcome.itemCount,
-        })
-        .where(eq(sources.id, outcome.source.id));
+    const recentTitles = await findRecentTitleKeys(
+      db,
+      prepared.map((entry) => entry.titleKey),
+      now,
+    );
+
+    const candidates: NewFeedItem[] = [];
+    const itemCounts = new Map<number, number>();
+    for (const entry of prepared) {
+      if (entry.titleKey && recentTitles.has(entry.titleKey)) {
+        summary.duplicates++;
+        continue;
+      }
+      if (entry.titleKey) recentTitles.add(entry.titleKey);
+      candidates.push(buildFeedItem(entry, now));
+      itemCounts.set(entry.source.id, (itemCounts.get(entry.source.id) ?? 0) + 1);
+    }
+
+    for (let i = 0; i < candidates.length; i += INSERT_BATCH_SIZE) {
+      const chunk = candidates.slice(i, i + INSERT_BATCH_SIZE);
+      // 省略 target 的 ON CONFLICT DO NOTHING 同时忽略 dedupe_key 与 (source_id, external_id) 冲突。
+      const inserted = await db
+        .insert(feedItems)
+        .values(chunk)
+        .onConflictDoNothing()
+        .returning({ id: feedItems.id, status: feedItems.status });
+
+      summary.inserted += inserted.length;
+      summary.duplicates += chunk.length - inserted.length;
+      for (const row of inserted) {
+        if (row.status === "pending") summary.pending++;
+        else if (row.status === "approved") summary.autoApproved++;
+        else summary.rejected++;
+      }
+    }
+
+    if (fetchedResults.length > 0) {
+      const valuesSql = sql.join(
+        fetchedResults.map(
+          (outcome) =>
+            sql`(${outcome.source.id}::integer, ${outcome.status}::text, ${outcome.error}::text, ${itemCounts.get(outcome.source.id) ?? 0}::integer)`,
+        ),
+        sql`, `,
+      );
+      await db.execute(sql`
+        update ${sources} as s
+        set
+          last_fetched_at = ${now.toISOString()}::timestamptz,
+          last_status = v.last_status,
+          last_error = v.last_error,
+          last_item_count = v.last_item_count
+        from (values ${valuesSql}) as v(id, last_status, last_error, last_item_count)
+        where s.id = v.id
+      `);
     }
 
     const stars = await refreshStars(db, { now, githubToken: options.githubToken ?? null });
@@ -255,7 +271,6 @@ export async function runIngest(db: Database, options: IngestOptions): Promise<I
     await db
       .update(ingestRuns)
       .set({
-        // 个别来源失效是常态，只要有来源抓成功这一轮就算成功，错误逐条记录在案。
         status: summary.sourcesOk > 0 ? "ok" : "error",
         finishedAt: new Date(),
         error: summary.errors.length > 0 ? summary.errors.map((e) => `${e.source}: ${e.message}`).join("\n") : null,

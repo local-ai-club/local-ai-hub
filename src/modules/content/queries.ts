@@ -17,11 +17,13 @@ import {
   starsFirst,
   toolListColumns,
   topicListColumns,
+  verifiedFirst,
 } from "@/modules/search/search-queries";
 import { parseQuery } from "@/modules/search/relevance";
 
+import { PAGE_SIZE, SEARCH_LIMITS, type HardwareTier, type Platform, type PricingModel } from "./contracts";
 import type { FeedFilters, SearchFilters, ToolFilters } from "./filters";
-import type { HardwareTier, Platform, PricingModel } from "./contracts";
+import { RSS_LIMIT } from "./rss";
 
 export type { FeedItemListItem, TopicListItem, ToolListItem } from "@/modules/search/search-queries";
 import type { FeedItemListItem, TopicListItem, ToolListItem } from "@/modules/search/search-queries";
@@ -30,23 +32,55 @@ export type ToolRow = typeof tools.$inferSelect;
 export type TopicRow = typeof topics.$inferSelect;
 export type FeedItemRow = typeof feedItems.$inferSelect;
 
-/**
- * 公开页面的取数入口。每个函数都用 "use cache" 缓存结果，靠标签失效：
- * - content：目录条目、专题，以及由它们算出的筛选计数
- * - feed：动态条目
- * 后台发布或修改内容时用 updateTag 让对应标签失效；定时抓取写入新动态后用 revalidateTag。
- *
- * 约定：这些函数只在调用方已经"进入请求阶段"之后才会被执行（见 src/lib/request-time.ts），
- * 所以 next build 期间不会碰数据库。
- *
- * 这里只做缓存和编排；查询本身写在 modules/search/search-queries.ts，那边的函数不依赖 Next.js，可以单独检查。
- */
+const toolDetailColumns = {
+  id: tools.id,
+  slug: tools.slug,
+  name: tools.name,
+  tagline: tools.tagline,
+  summary: tools.summary,
+  bestFor: tools.bestFor,
+  highlights: tools.highlights,
+  category: tools.category,
+  platforms: tools.platforms,
+  license: tools.license,
+  isOpenSource: tools.isOpenSource,
+  pricing: tools.pricing,
+  hardware: tools.hardware,
+  hardwareNote: tools.hardwareNote,
+  websiteUrl: tools.websiteUrl,
+  repoUrl: tools.repoUrl,
+  repoFullName: tools.repoFullName,
+  docsUrl: tools.docsUrl,
+  stars: tools.stars,
+  starsFetchedAt: tools.starsFetchedAt,
+  topicSlugs: tools.topicSlugs,
+  featured: tools.featured,
+  published: tools.published,
+  verifiedAt: tools.verifiedAt,
+  createdAt: tools.createdAt,
+  updatedAt: tools.updatedAt,
+};
 
-/** 缓存标签：后台改内容时用 updateTag 让它们失效。 */
+const topicDetailColumns = {
+  id: topics.id,
+  slug: topics.slug,
+  name: topics.name,
+  kicker: topics.kicker,
+  summary: topics.summary,
+  body: topics.body,
+  sortOrder: topics.sortOrder,
+  published: topics.published,
+  createdAt: topics.createdAt,
+  updatedAt: topics.updatedAt,
+};
+
+export type ToolDetail = Omit<ToolRow, "searchTitle" | "searchBody" | "searchVector" | "searchTitleVector">;
+export type TopicDetail = Omit<TopicRow, "searchTitle" | "searchBody" | "searchVector" | "searchTitleVector">;
+
 export const CONTENT_TAG = "content";
 export const FEED_TAG = "feed";
 
-export const PAGE_SIZE = { tools: 24, feed: 24, searchItems: 12 } as const;
+export { PAGE_SIZE };
 
 export interface ToolFacets {
   total: number;
@@ -79,7 +113,6 @@ export async function listTools(filters: ToolFilters): Promise<{ items: ToolList
   return listToolsPage(getDatabase(), filters, query, PAGE_SIZE.tools, (filters.page - 1) * PAGE_SIZE.tools);
 }
 
-/** 筛选面板上每个选项后面跟着的数量。一次取回全部已发布条目后在应用层统计，规模很小。 */
 export async function getToolFacets(): Promise<ToolFacets> {
   "use cache";
   cacheLife("days");
@@ -113,15 +146,18 @@ export async function getToolFacets(): Promise<ToolFacets> {
   return facets;
 }
 
-export async function getTool(slug: string): Promise<ToolRow | null> {
+export async function getTool(slug: string): Promise<ToolDetail | null> {
   "use cache";
   cacheLife("days");
   cacheTag(CONTENT_TAG);
-  const rows = await getDatabase().select().from(tools).where(and(publishedTool, eq(tools.slug, slug))).limit(1);
+  const rows = await getDatabase()
+    .select(toolDetailColumns)
+    .from(tools)
+    .where(and(publishedTool, eq(tools.slug, slug)))
+    .limit(1);
   return rows[0] ?? null;
 }
 
-/** 同类工具：同一分类下优先展示精选和高星的条目。 */
 export async function getRelatedTools(tool: Pick<ToolRow, "id" | "category">, limit = 6): Promise<ToolListItem[]> {
   "use cache";
   cacheLife("days");
@@ -134,10 +170,6 @@ export async function getRelatedTools(tool: Pick<ToolRow, "id" | "category">, li
     .limit(limit);
 }
 
-/**
- * 和某个工具有关的动态：用工具名里第一个足够长的词去检索。
- * 太短的词（如 Jan、Zed）和常见单词区分不了内容，这种情况宁可不展示。
- */
 export async function getToolFeed(tool: Pick<ToolRow, "name">, limit = 5): Promise<FeedItemListItem[]> {
   "use cache";
   cacheLife("minutes");
@@ -160,12 +192,12 @@ export async function listTopics(): Promise<TopicListItem[]> {
     .orderBy(asc(topics.sortOrder), asc(topics.id));
 }
 
-export async function getTopic(slug: string): Promise<TopicRow | null> {
+export async function getTopic(slug: string): Promise<TopicDetail | null> {
   "use cache";
   cacheLife("days");
   cacheTag(CONTENT_TAG);
   const rows = await getDatabase()
-    .select()
+    .select(topicDetailColumns)
     .from(topics)
     .where(and(eq(topics.published, true), eq(topics.slug, slug)))
     .limit(1);
@@ -251,15 +283,14 @@ export async function searchAll(filters: SearchFilters): Promise<SearchResults> 
 
   const db = getDatabase();
   const [toolRows, topicRows, items, itemTotal] = await Promise.all([
-    searchTools(db, query, 8),
-    searchTopics(db, query, 4),
+    searchTools(db, query, SEARCH_LIMITS.tools),
+    searchTopics(db, query, SEARCH_LIMITS.topics),
     searchFeedItems(db, query, PAGE_SIZE.searchItems, (filters.page - 1) * PAGE_SIZE.searchItems),
     countSearchFeedItems(db, query),
   ]);
   return { query: filters.q, tools: toolRows, topics: topicRows, items, itemTotal };
 }
 
-/** 首页的精选工具。 */
 export async function listFeaturedTools(limit = 4): Promise<ToolListItem[]> {
   "use cache";
   cacheLife("minutes");
@@ -272,7 +303,6 @@ export async function listFeaturedTools(limit = 4): Promise<ToolListItem[]> {
     .limit(limit);
 }
 
-/** 首页的最新动态。 */
 export async function listLatestItems(limit = 6): Promise<FeedItemListItem[]> {
   "use cache";
   cacheLife("minutes");
@@ -286,7 +316,6 @@ export async function listLatestItems(limit = 6): Promise<FeedItemListItem[]> {
     .limit(limit);
 }
 
-/** 各类内容的数量，用在首页的说明文字里。 */
 export async function getSiteCounts(): Promise<{ tools: number; topics: number; items: number }> {
   "use cache";
   cacheLife("minutes");
@@ -304,7 +333,6 @@ export async function getSiteCounts(): Promise<{ tools: number; topics: number; 
   };
 }
 
-/** sitemap 用：所有公开页面的地址和更新时间。 */
 export async function getPublicSlugs(): Promise<{
   tools: Array<{ slug: string; updatedAt: Date }>;
   topics: Array<{ slug: string; updatedAt: Date }>;
@@ -314,14 +342,21 @@ export async function getPublicSlugs(): Promise<{
   cacheTag(CONTENT_TAG);
   const db = getDatabase();
   const [toolRows, topicRows] = await Promise.all([
-    db.select({ slug: tools.slug, updatedAt: tools.updatedAt }).from(tools).where(publishedTool),
-    db.select({ slug: topics.slug, updatedAt: topics.updatedAt }).from(topics).where(eq(topics.published, true)),
+    db
+      .select({ slug: tools.slug, updatedAt: tools.updatedAt })
+      .from(tools)
+      .where(publishedTool)
+      .orderBy(desc(tools.featured), starsFirst, verifiedFirst, asc(tools.slug)),
+    db
+      .select({ slug: topics.slug, updatedAt: topics.updatedAt })
+      .from(topics)
+      .where(eq(topics.published, true))
+      .orderBy(asc(topics.sortOrder), asc(topics.id)),
   ]);
   return { tools: toolRows, topics: topicRows };
 }
 
-/** RSS 用：最新的已发布动态。 */
-export async function getRssItems(limit = 30): Promise<FeedItemListItem[]> {
+export async function getRssItems(limit = RSS_LIMIT): Promise<FeedItemListItem[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(FEED_TAG);
@@ -334,7 +369,6 @@ export async function getRssItems(limit = 30): Promise<FeedItemListItem[]> {
     .limit(limit);
 }
 
-/** 专题正文里的站内引用要用到的名称：slug → 名称。 */
 export async function getToolNames(slugs: string[]): Promise<Record<string, string>> {
   "use cache";
   cacheLife("days");
@@ -359,7 +393,6 @@ export async function getTopicNames(slugs: string[]): Promise<Record<string, str
   return Object.fromEntries(rows.map((row) => [row.slug, row.name]));
 }
 
-/** 每个专题下有多少个已发布的条目。 */
 export async function getTopicToolCounts(): Promise<Record<string, number>> {
   "use cache";
   cacheLife("days");

@@ -1,6 +1,7 @@
 import "./load-env";
 
 import { closeDatabase, getDatabase } from "../src/db";
+import { withIngestLock } from "../src/modules/ingest/lock";
 import { runIngest } from "../src/modules/ingest/run";
 
 function resolveTrigger(): "cron" | "manual" {
@@ -8,13 +9,20 @@ function resolveTrigger(): "cron" | "manual" {
   return "manual";
 }
 
-/** 跑一轮抓取。支持本地手动运行，也供 GitHub Actions 定时任务调用。 */
 async function main() {
   const trigger = resolveTrigger();
-  const summary = await runIngest(getDatabase(), {
-    trigger,
-    githubToken: process.env.GITHUB_TOKEN ?? null,
-  });
+  const locked = await withIngestLock(() =>
+    runIngest(getDatabase(), {
+      trigger,
+      githubToken: process.env.GITHUB_TOKEN ?? null,
+    }),
+  );
+  if (!locked.acquired) {
+    console.log("已有另一轮抓取正在运行，本轮跳过。");
+    return;
+  }
+
+  const summary = locked.value;
   const seconds = ((summary.finishedAt.getTime() - summary.startedAt.getTime()) / 1000).toFixed(1);
 
   console.log(
@@ -29,7 +37,6 @@ async function main() {
     console.error(`  ! ${error.source}: ${error.message}`);
   }
 
-  // 无已启用来源或全部来源抓取失败时显式报错退出，与数据库运行记录的 error 状态保持一致。
   if (summary.sourceCount === 0) {
     console.error("没有已启用的抓取来源，已标记本轮任务为失败。");
     process.exitCode = 1;
