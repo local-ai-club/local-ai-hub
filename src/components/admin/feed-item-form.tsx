@@ -14,7 +14,6 @@ type FormAction = (previous: ActionState, formData: FormData) => Promise<ActionS
 
 const EMPTY: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 审核时可以改的部分：中文标题和导读、地址、类型、专题、是否精选。原标题和原文摘要不能改。 */
 export function FeedItemForm({
   item,
   topics,

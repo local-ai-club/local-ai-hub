@@ -55,7 +55,7 @@ export default function TopicsPage() {
   return (
     <div className="page-container py-10 lg:py-14">
       <div className="max-w-3xl">
-        <SectionHeading as="h1" title="技术方案" note="建议阅读顺序 01 → 08" />
+        <SectionHeading as="h1" title="技术方案" note="按建议阅读顺序" />
         <p className="mt-4 max-w-[56ch] text-[15px] leading-relaxed text-ink-2">
           专题讲的是取舍：一条路线上有哪几种做法，各自在什么条件下更合适。每篇都以一张对比表和按场景给出的选择建议收尾，
           文中提到的工具都能点进目录查看详情。

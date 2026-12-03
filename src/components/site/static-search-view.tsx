@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FeedRow } from "@/components/site/feed-row";
 import { ToolRow } from "@/components/site/tool-row";
+import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/list-row";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchForm } from "@/components/ui/search-form";
@@ -122,13 +123,9 @@ export function StaticSearchView() {
       {activeLoadError ? (
         <div className="mt-6 border-b border-rule py-8">
           <p className="text-sm text-red">{activeLoadError}</p>
-          <button
-            type="button"
-            onClick={retryLoad}
-            className="mt-3 border border-ink px-3 py-1 text-xs font-mono text-ink hover:bg-ink hover:text-paper"
-          >
+          <Button size="sm" onClick={retryLoad} className="mt-3">
             重试加载索引
-          </button>
+          </Button>
         </div>
       ) : isLoading ? (
         <p className="mt-6 border-b border-rule py-8 text-sm text-ink-3">正在检索全站索引…</p>
@@ -182,7 +179,7 @@ export function StaticSearchView() {
 
           {result.items.length > 0 && (
             <section>
-              <SectionHeading title="动态" note={`共 ${result.itemTotal} 条 · 最新在前`} />
+              <SectionHeading title="动态" note={`共 ${result.itemTotal} 条 · 按相关度排序`} />
               <ul className="border-t border-rule">
                 {result.items.map((item) => (
                   <FeedRow key={item.id} item={item} showSummary />

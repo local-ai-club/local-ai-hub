@@ -50,7 +50,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** 图注行里的一个格子：上面是字段名，下面是取值。 */
 function Credit({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-l border-rule px-2.5 py-2 first:border-l-0 sm:px-3">
@@ -60,7 +59,6 @@ function Credit({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** 关键事实表里的一行。 */
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <tr>
@@ -120,7 +118,6 @@ async function ToolBody({ params }: Pick<Props, "params">) {
         </ol>
       </nav>
 
-      {/* 条目的"图版"：四角有套准十字，右上角压着骑缝章，写明核实的日期。手机上章缩小，探出框外的那一段落在页边的留白里。 */}
       <header className="relative mt-9 border border-rule-strong px-6 py-10 sm:px-10 sm:py-12 lg:pr-40">
         <CropMarks />
         <VerifyStamp

@@ -5,11 +5,7 @@ import { FEED_ITEM_TYPE_LABELS } from "@/modules/content/contracts";
 import type { FeedItemListItem } from "@/modules/content/queries";
 import { formatShortDate } from "@/lib/format";
 
-/**
- * 外部链接的统一写法：新标签页打开，读屏软件会说明这一点。
- * 给读屏软件的那句是绝对定位的，不受链接自身裁剪的约束，所以不要在链接上加 truncate：
- * 标题被截断时它会被排到看不见的那一截末尾，把整页撑宽。要截断就包一层 span，见 FeedRow。
- */
+// 不要直接给 ExternalLink 加 truncate：sr-only 绝对定位会突破 overflow:hidden 撑宽页面，需截断内层 span。
 export function ExternalLink({ href, className, title, children }: { href: string; className?: string; title?: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className} title={title}>
@@ -19,13 +15,6 @@ export function ExternalLink({ href, className, title, children }: { href: strin
   );
 }
 
-/**
- * 动态流里的一条，和草图里的写法一致：一行三栏，类型标签、标题、日期。
- * 编辑写了中文标题和导读的，优先显示中文。
- * showSource 在标题下单独带一行来源：首页这种不带摘要的列表，也要看得出每条动态出自哪里。
- * showSummary 带一行来源和摘要。
- * 标题最多两行：手机上留给标题的宽度只有两百余像素，单行截断读不完一个中文标题。
- */
 export function FeedRow({
   item,
   showSummary = false,
@@ -50,7 +39,7 @@ export function FeedRow({
           title={title}
           className="block min-w-0 flex-1 text-[15px] leading-6 text-ink group-hover:text-seal group-hover:underline"
         >
-          <span className="line-clamp-2 break-words">{title}</span>
+          <span className="line-clamp-2 wrap-break-word">{title}</span>
           {showSource && (
             <span className="mt-0.5 block font-mono text-xs leading-5 tracking-[0.04em] font-normal text-ink-3 no-underline">
               {item.sourceName}

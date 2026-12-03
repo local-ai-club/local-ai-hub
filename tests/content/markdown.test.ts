@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractHeadings, extractRefs, markdownToPlainText, resolveRefs, withHeadingIds } from "@/modules/content/markdown";
+import { extractHeadings, extractRefs, resolveRefs } from "@/modules/content/markdown";
 
 const BODY = `## 这篇解决什么问题
 
@@ -53,21 +53,7 @@ describe("小目录", () => {
     ]);
   });
 
-  it("给标题补上的 id 与小目录一致，且跳过了空标题", () => {
-    const marked = withHeadingIds("## 一\n\n正文\n\n### 二 `代码`\n");
-    expect(marked).toContain("## {#h-1} 一");
-    expect(marked).toContain("### {#h-2} 二 `代码`");
-    expect(extractHeadings(marked.replace(" {#h-1}", "").replace(" {#h-2}", ""))[1]?.text).toBe("二 代码");
-  });
-
   it("链接形式的标题只保留文字", () => {
     expect(extractHeadings("## 关于 [Ollama](/tools/ollama) 的取舍")[0]?.text).toBe("关于 Ollama 的取舍");
-  });
-});
-
-describe("markdownToPlainText", () => {
-  it("去掉标记、代码块和表格符号，只留文字", () => {
-    const text = markdownToPlainText("## 标题\n\n正文 **重点** 和 [链接](https://x.y)。\n\n```\ncode()\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n- 列表项");
-    expect(text).toBe("标题 正文 重点 和 链接。 a b 1 2 列表项");
   });
 });

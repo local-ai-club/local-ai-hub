@@ -7,7 +7,6 @@ const ENTRIES = [
   { href: "/search", label: "搜索" },
 ] as const;
 
-/** "没有找到这一页"的内容。页眉页脚由使用它的地方提供。 */
 export function NotFoundContent() {
   return (
     <div className="py-24">

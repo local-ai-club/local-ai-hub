@@ -6,7 +6,6 @@ import { triggerStaticDeployAction } from "@/app/admin/actions";
 import { FormStatus } from "@/components/admin/form-status";
 import { SubmitButton } from "@/components/admin/submit-button";
 
-/** 手动触发线上静态重建与 Cloudflare Pages 发布，适合本地集中审核或下架后一键同步。 */
 export function DeployStaticButton({ className }: { className?: string }) {
   const [state, action] = useActionState(triggerStaticDeployAction, null);
 

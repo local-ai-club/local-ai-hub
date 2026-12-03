@@ -5,17 +5,6 @@ import { TOOL_CATEGORY_IDS } from "../src/modules/content/contracts";
 import { seedToolSchema } from "../src/modules/content/seed-schema";
 import { parseTopicFile } from "../src/modules/content/topic-file";
 
-/**
- * 校验调研产出的草稿，把通过的条目归一化后放进种子目录。
- *
- *   content/seed/drafts/tools.<分类>.json   → content/seed/tools/<分类>.json
- *   content/seed/drafts/topic.<slug>.md     → content/seed/topics/<slug>.md
- *
- * 草稿里的分类写在文件层级，种子文件里每个条目自带分类，这里完成这一步转换。
- * 校验规则和后台表单是同一份。不通过的条目不会被写入，逐条列出原因，改完草稿再跑一次即可。
- * 这个脚本只做校验和搬运，不碰数据库；入库用 npm run db:seed。
- */
-
 const DRAFTS = "content/seed/drafts";
 const TOOLS_OUT = "content/seed/tools";
 const TOPICS_OUT = "content/seed/topics";

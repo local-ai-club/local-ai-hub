@@ -13,7 +13,6 @@ const ITEMS = [
   { href: "/about", label: "关于" },
 ] as const;
 
-/** 顶栏导航：一排等宽字的小标签。当前位置已知时用一条下划线标出。 */
 function NavList({ pathname }: { pathname: string | null }) {
   return (
     <ul className="flex items-center gap-9">
@@ -42,10 +41,6 @@ function NavWithPathname() {
   return <NavList pathname={usePathname()} />;
 }
 
-/**
- * 当前路径只在请求到来后才知道，不能出现在预渲染的外壳里。
- * 所以挂载之前渲染一份不带高亮的列表，挂载之后再换成带高亮的。
- */
 export function NavLinks() {
   return useMounted() ? <NavWithPathname /> : <NavList pathname={null} />;
 }

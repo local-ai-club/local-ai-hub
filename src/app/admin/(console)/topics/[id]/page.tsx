@@ -22,7 +22,6 @@ async function TopicEditBody({ id }: { id: number }) {
   const topic = await getAdminTopic(id);
   if (!topic) notFound();
 
-  // 六个必备小节缺了哪个，在保存之前就提醒。
   const present = new Set([...topic.body.matchAll(/^## (.+)$/gm)].map((match) => (match[1] as string).trim()));
   const missing = TOPIC_SECTIONS.filter((section) => !present.has(section));
 

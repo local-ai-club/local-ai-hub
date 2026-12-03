@@ -2,14 +2,9 @@ import { z } from "zod";
 
 import { HARDWARE_TIERS, PLATFORMS, PRICING_MODELS, TOOL_CATEGORY_IDS, TOPIC_SLUGS } from "./contracts";
 
-/**
- * 目录条目和专题的输入规则。种子文件、后台表单、导入脚本都按这一份校验，
- * 三条入口写进数据库的内容遵守同样的约束。
- */
-
 export const slugField = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "只允许小写字母、数字和连字符");
 
-export const httpUrlField = z.url({ error: "请填写完整的 http 或 https 地址" });
+export const httpUrlField = z.url({ protocol: /^https?$/, error: "请填写完整的 http 或 https 地址" });
 
 export const toolInputSchema = z.object({
   slug: slugField,

@@ -16,7 +16,6 @@ import { PAGE_SIZE, searchAll } from "@/modules/content/queries";
 import { asRoute } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 
-// 搜索结果页随关键词千变万化，不让它进搜索索引。
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
@@ -27,7 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = PageProps<"/search">;
 
-/** 没有输入或者没有结果时给几个起点，都是站里确实有内容的方向。 */
 const SUGGESTIONS = ["量化", "ollama", "RAG", "图像生成", "语音", "硬件"];
 
 function Suggestions({ title }: { title: string }) {
@@ -110,7 +108,7 @@ async function SearchBody({ searchParams }: Pick<Props, "searchParams">) {
 
           {result.items.length > 0 && (
             <section>
-              <SectionHeading title="动态" note={`共 ${result.itemTotal} 条 · 最新在前`} />
+              <SectionHeading title="动态" note={`共 ${result.itemTotal} 条 · 按相关度排序`} />
               <ul className="border-t border-rule">
                 {result.items.map((item) => (
                   <FeedRow key={item.id} item={item} showSummary />

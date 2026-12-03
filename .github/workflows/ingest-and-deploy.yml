@@ -2,7 +2,6 @@ name: Daily Ingest & Static Deploy
 
 on:
   schedule:
-    # 每天 UTC 22:00（北京时间次日 06:00）抓取一次
     - cron: "0 22 * * *"
   workflow_dispatch:
     inputs:
@@ -21,7 +20,6 @@ concurrency:
 
 jobs:
   ingest-and-deploy:
-    # 生产抓取与 Pages 发布仅允许在 main 分支执行，防止手动选择功能分支误发生产
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20

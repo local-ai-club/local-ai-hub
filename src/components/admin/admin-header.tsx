@@ -47,11 +47,6 @@ function NavWithPathname() {
   return <NavList pathname={usePathname()} />;
 }
 
-/**
- * 后台顶栏：和公开站同一条吸顶细线栏。它只负责导航；
- * 真正的访问控制在路由保护和每个页面的 requireAdmin 里。
- * 当前路径在挂载后才拿得到，所以挂载前渲染一份不带高亮的列表。
- */
 export function AdminHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-rule-strong bg-bar text-bar-fg">

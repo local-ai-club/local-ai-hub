@@ -14,14 +14,6 @@ export interface PublicContentFingerprint {
   };
 }
 
-/**
- * 计算公开展示内容的确定性 SHA-256 指纹。
- *
- * 刻意覆盖所有影响访客可见内容与 sitemap 的字段：
- * - 不包含待审（pending）和已拒绝（rejected）动态；
- * - starsFetchedAt 按页面展示的上海时区年月日纳入指纹，同天重复抓取可跳过发布，跨天刷新则同步更新页面日期；
- * - 包含工具 updatedAt（写入 sitemap lastmod）与所有公开展示字段。
- */
 export async function computePublicContentHash(db: Database): Promise<PublicContentFingerprint> {
   const [toolRows, topicRows, feedRows] = await Promise.all([
     db
@@ -92,6 +84,7 @@ export async function computePublicContentHash(db: Database): Promise<PublicCont
   const payload = JSON.stringify({
     tools: toolRows.map((row) => ({
       ...row,
+      // starsFetchedAt 按页面展示的日期粒度入哈希，同日重复刷新星标不触发重构建。
       starsFetchedAt: row.starsFetchedAt ? formatFullDate(row.starsFetchedAt) : null,
       verifiedAt: row.verifiedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),

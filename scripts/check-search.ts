@@ -10,15 +10,6 @@ import {
   searchTopics,
 } from "../src/modules/search/search-queries";
 
-/**
- * 对着真实数据库把检索跑一遍。
- *
- *   npm run check:search
- *
- * 检索的 SQL 只有连上数据库才知道对不对，单元测试覆盖不到这里。
- * 任何一次查询报错，或者条目里有内容却一个结果都没有，都以非零状态退出。
- */
-
 const TERMS = ["量化", "ollama", "RAG"];
 
 function describe(rows: Array<{ name?: string; title?: string; titleZh?: string | null }>): string {

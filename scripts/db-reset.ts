@@ -6,7 +6,6 @@ import { Client } from "pg";
 
 import { runMigrations } from "../src/db/migrate";
 
-/** 只允许对本机数据库使用：删掉整个 public 再重新迁移，数据全部清空。 */
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -22,8 +21,7 @@ async function main() {
   const client = new Client({ connectionString: url });
   await client.connect();
   try {
-    // Drizzle 把"已执行过哪些迁移"的账本记在单独的 drizzle schema 里，必须一起清掉，
-    // 否则迁移器会以为迁移都执行过了，表被删之后就再也建不回来。
+    // Drizzle 迁移历史存在独立的 drizzle schema 中，须一并清空否则表不会重建。
     await client.query("DROP SCHEMA public CASCADE");
     await client.query("DROP SCHEMA IF EXISTS drizzle CASCADE");
     await client.query("CREATE SCHEMA public");

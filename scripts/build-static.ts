@@ -12,7 +12,6 @@ const ROOT = process.cwd();
 const STAGE_DIR = path.join(ROOT, ".static-stage");
 const OUT_DIR = path.join(ROOT, "out");
 
-/** 静态导出不包含后台、动态接口、代理和请求时生成的 XML/TXT 路由。 */
 const EXCLUDED_STAGE_PATHS = [
   "src/app/admin",
   "src/app/api",
@@ -27,7 +26,7 @@ const EXCLUDED_STAGE_PATHS = [
   "src/modules/admin-auth",
 ];
 
-const ROOT_FILES_TO_COPY = ["package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs"];
+const ROOT_FILES_TO_COPY = ["package.json", "tsconfig.json", "next.config.ts"];
 
 async function exists(target: string): Promise<boolean> {
   try {
@@ -38,10 +37,7 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
-/**
- * 静态导出会关闭 cacheComponents，因此临时舞台里的 queries.ts 需要去掉 "use cache" 与缓存标签调用。
- * 主仓库的 queries.ts 保持原样不变，继续支持本地动态与 standalone 部署。
- */
+// output: "export" 会关闭 cacheComponents，需在临时舞台剥离 queries.ts 的 "use cache" 与缓存调用。
 async function stripUseCacheDirectives(stageDir: string): Promise<void> {
   const queriesPath = path.join(stageDir, "src/modules/content/queries.ts");
   const source = await readFile(queriesPath, "utf8");
@@ -53,11 +49,7 @@ async function stripUseCacheDirectives(stageDir: string): Promise<void> {
   await writeFile(queriesPath, transformed, "utf8");
 }
 
-/**
- * 按公开集合处理动态详情路由：
- * - 非空时注入 generateStaticParams + dynamicParams = false；
- * - 为空时从静态舞台移除该动态路由目录，避免 Next.js output: "export" 因空数组直接抛错，确保下架最后一条记录仍可发布。
- */
+// output: "export" 遇空 generateStaticParams 会抛错，公开集合为空时移除对应动态路由目录。
 async function configureDynamicDetailRoute(
   stageDir: string,
   routeDirRel: string,
@@ -91,11 +83,7 @@ function runCommand(cmd: string, args: string[], cwd: string): Promise<void> {
   });
 }
 
-/**
- * 在舞台目录内生成独立的 node_modules（避免 Turbopack 拒绝跨 root 软链）：
- * - macOS (APFS)：cp -Rc 写时复制克隆，几百毫秒且几乎零额外占用
- * - Linux (CI)：cp -al 硬链接克隆，几百毫秒且零额外占用
- */
+// Turbopack 拒绝跨 root 软链 node_modules，改用 APFS CoW（macOS）或硬链接（Linux）克隆。
 async function cloneNodeModules(stageDir: string): Promise<void> {
   const src = path.join(ROOT, "node_modules");
   const dest = path.join(stageDir, "node_modules");
@@ -119,7 +107,6 @@ function runNextBuild(stageDir: string, hasEmptyDynamicRoutes: boolean): Promise
       env: {
         ...process.env,
         STATIC_EXPORT: "1",
-        NEXT_PUBLIC_STATIC_EXPORT: "1",
         ...(hasEmptyDynamicRoutes ? { STATIC_EMPTY_DYNAMIC_ROUTES: "1" } : {}),
       },
     });

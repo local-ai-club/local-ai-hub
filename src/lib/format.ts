@@ -12,24 +12,12 @@ const fullDateTime = new Intl.DateTimeFormat("zh-CN", {
   timeZone: TZ,
 });
 
-/** 列表里用的短日期：11-27。 */
 export const formatShortDate = (date: Date) => shortDate.format(date).replace("/", "-");
 
-/** 详情页和标注用的完整日期：2026年11月27日。 */
 export const formatFullDate = (date: Date) => fullDate.format(date);
 
-/** 后台用的日期时间：2026/11/27 14:05。 */
 export const formatDateTime = (date: Date) => fullDateTime.format(date);
 
-/** 星标数：1234 显示为 1.2k，一万以上显示为 1.2 万。 */
-export function formatStars(stars: number | null): string | null {
-  if (stars === null) return null;
-  if (stars < 1000) return String(stars);
-  if (stars < 10_000) return `${(stars / 1000).toFixed(1).replace(/\.0$/, "")}k`;
-  return `${(stars / 10_000).toFixed(1).replace(/\.0$/, "")} 万`;
-}
-
-/** 相对时间：3 小时前、5 天前。超过一周就显示具体日期。 */
 export function formatRelativeTime(date: Date, now: Date = new Date()): string {
   const diffMs = now.getTime() - date.getTime();
   const minutes = Math.round(diffMs / 60_000);
@@ -41,5 +29,3 @@ export function formatRelativeTime(date: Date, now: Date = new Date()): string {
   if (days < 7) return `${days} 天前`;
   return formatFullDate(date);
 }
-
-export const formatNumber = (value: number) => new Intl.NumberFormat("zh-CN").format(value);

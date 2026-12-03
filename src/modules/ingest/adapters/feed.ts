@@ -2,7 +2,6 @@ import { XMLParser } from "fast-xml-parser";
 
 import { fetchText } from "../http";
 
-/** RSS 2.0 和 Atom 共用的中间结构。 */
 export interface ParsedFeedEntry {
   externalId: string;
   title: string;
@@ -25,7 +24,7 @@ const parser = new XMLParser({
 const asArray = <T>(value: T | T[] | undefined): T[] =>
   value === undefined || value === null ? [] : Array.isArray(value) ? value : [value];
 
-/** 取出节点里的文本。带属性的节点文本在 "#_" 或 "_." 下，CDATA 也可能被包成对象。 */
+// fast-xml-parser 会把带属性或 CDATA 节点的文本放在 #text、#_ 或 _ 字段下。
 function textOf(value: XmlNode): string {
   if (value === undefined || value === null) return "";
   if (typeof value === "string" || typeof value === "number") return String(value);
@@ -58,17 +57,12 @@ function authorName(author: XmlNode): string | null {
   return name.trim() || null;
 }
 
-/** 宽容地解析日期。认不出来时返回 null，由调用方决定怎么处理。 */
 export function parseDate(value: string | null | undefined): Date | null {
   if (!value) return null;
   const date = new Date(value.trim());
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/**
- * 解析 RSS 2.0 或 Atom。两者都是条目列表，差别只在字段名和外层结构。
- * 返回 null 表示这不是一份能认出来的订阅源。
- */
 export function parseFeed(xml: string): { title: string; entries: ParsedFeedEntry[] } | null {
   let doc: Record<string, unknown>;
   try {
@@ -116,7 +110,6 @@ export function parseFeed(xml: string): { title: string; entries: ParsedFeedEntr
   return null;
 }
 
-/** 从 HTML 里找订阅源地址（link rel="alternate" type="…xml"）。 */
 export function discoverFeedUrl(html: string, pageUrl: string): string | null {
   const pattern = /<link\b[^>]*>/gi;
   for (const match of html.matchAll(pattern)) {
@@ -133,7 +126,6 @@ export function discoverFeedUrl(html: string, pageUrl: string): string | null {
   return null;
 }
 
-/** 抓取并解析一份 RSS 或 Atom。 */
 export async function fetchFeed(
   url: string,
   options: { timeoutMs?: number; headers?: Record<string, string> } = {},
@@ -141,7 +133,6 @@ export async function fetchFeed(
   const xml = await fetchText(url, options);
   const feed = parseFeed(xml);
   if (!feed) {
-    // 地址指向的是网页而不是订阅源时，试着从页面里发现真正的订阅地址。
     const discovered = discoverFeedUrl(xml, url);
     if (!discovered || discovered === url) {
       throw new Error("地址返回的内容不是 RSS 或 Atom 订阅源");

@@ -44,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** 一段内容还没到位时，说明情况并指出可以做什么，不留一块空白。 */
 function EmptyNote({ children }: { children: ReactNode }) {
   return <p className="border-b border-rule py-4 text-sm leading-relaxed text-ink-2">{children}</p>;
 }
@@ -55,7 +54,6 @@ async function LeadCounts() {
   return <span className="block whitespace-nowrap">目前收录 {counts.tools} 个工具、{counts.topics} 篇专题。</span>;
 }
 
-/** 分类索引：一条横贯的格子带，格子之间是竖向发丝线。 */
 async function CategoryIndex() {
   await atRequestTime();
   const facets = await getToolFacets();
@@ -85,11 +83,6 @@ async function CategoryIndex() {
   );
 }
 
-/**
- * 精选工具：一行四张图版，四角有套准十字。
- * 每张图版由它自己的信息排成：名称、定位语，下面是四行有发丝线的等宽字数据（许可证、平台、算力、核实日期）。
- * 第一张图版的右上角压着骑缝章，一半在框外；手机上图版改成横向滑动，章缩小，滑动的容器在顶上留出章探出来的那一段。
- */
 async function FeaturedPlates() {
   await atRequestTime();
   const tools = await listFeaturedTools(4);
@@ -151,7 +144,6 @@ function FeaturedPlate({ tool, index, stamped }: { tool: ToolListItem; index: nu
             className="pointer-events-none absolute -top-9 -right-5 h-24 w-24 sm:-top-[60px] sm:-right-9 sm:h-[132px] sm:w-[132px]"
           />
         )}
-        {/* 带章的那张，名称不伸到章的下面：章压在右上角，名称最多排到它的左侧。 */}
         <h3
           className={cn(
             "font-display text-[28px] leading-tight tracking-[-0.02em] text-balance text-ink transition-colors group-hover:text-seal sm:text-[30px]",
@@ -225,7 +217,7 @@ async function TwoColumns() {
       <section>
         <SectionHeading
           title="技术方案"
-          note="建议阅读顺序 01 → 08"
+          note={topicList.length > 0 ? `建议阅读顺序 01 → ${String(topicList.length).padStart(2, "0")}` : "按建议阅读顺序"}
           actions={
             <Link href="/topics" className="text-ink-3 hover:text-ink">
               全部 {topicList.length} 篇

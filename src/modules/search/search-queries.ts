@@ -2,13 +2,8 @@ import { and, asc, count, desc, eq, sql, type SQL, type SQLWrapper } from "drizz
 
 import { feedItems, sources, tools, topics, type Database } from "@/db";
 import type { ToolFilters } from "@/modules/content/filters";
-import type { FeedItemStatus, FeedItemType, HardwareTier, Platform, PricingModel, SourceTrust } from "@/modules/content/contracts";
+import type { SourceTrust } from "@/modules/content/contracts";
 import { matchesQuery, relevanceScore, type ParsedQuery } from "./relevance";
-
-/**
- * 公开站用到的查询构造。这个文件不依赖 Next.js：
- * 缓存层（modules/content/queries.ts）调用它们，检查脚本和测试也可以直接拿一个数据库连接来调用。
- */
 
 export type ToolListItem = Pick<
   typeof tools.$inferSelect,
@@ -98,7 +93,6 @@ export const feedListColumns = {
   sourceTrust: sources.trust,
 };
 
-/** jsonb 数组包含某个值。参数按 JSON 传入再转成 jsonb，不与 SQL 拼接。 */
 export const contains = (column: SQLWrapper, value: string) => sql`${column} @> ${JSON.stringify([value])}::jsonb`;
 
 export function toolWhere(filters: ToolFilters, query: ParsedQuery | null): SQL | undefined {
@@ -113,7 +107,6 @@ export function toolWhere(filters: ToolFilters, query: ParsedQuery | null): SQL 
   return and(...conditions);
 }
 
-/** 有关键词时按相关性排，标题里命中的词记双倍；否则按所选的排序方式。所有分支统一用 slug 打破平局。 */
 export function toolOrder(sort: ToolFilters["sort"], query: ParsedQuery | null) {
   if (query) {
     return [desc(relevanceScore(tools.searchVector, tools.searchTitleVector, query.tokens)), starsFirst, asc(tools.slug)];
@@ -128,7 +121,6 @@ export function toolOrder(sort: ToolFilters["sort"], query: ParsedQuery | null) 
   }
 }
 
-/** 目录页的一页结果。 */
 export async function listToolsPage(
   db: Database,
   filters: ToolFilters,
@@ -185,5 +177,3 @@ export async function countSearchFeedItems(db: Database, query: ParsedQuery): Pr
     .where(and(approvedItem, matchesQuery(feedItems.searchVector, query.tsquery)));
   return rows[0]?.total ?? 0;
 }
-
-export type { FeedItemStatus, FeedItemType, HardwareTier, Platform, PricingModel };

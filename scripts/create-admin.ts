@@ -3,10 +3,6 @@ import "./load-env";
 import { closeDatabase, getDatabase } from "../src/db";
 import { upsertAdmin } from "../src/modules/admin-auth/admins";
 
-/**
- * 按 ADMIN_EMAIL 和 ADMIN_PASSWORD 新建或更新管理员。
- * 服务首次启动时如果管理员表为空会自动创建，所以这个脚本主要用于之后重置密码。
- */
 async function main() {
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;

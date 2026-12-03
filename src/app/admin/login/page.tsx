@@ -9,13 +9,11 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "登录", robots: { index: false, follow: false } };
 
-/** 登录成功后只允许回到后台内部的页面，防止被人拿来跳到站外。 */
 function safeNext(value: string | string[] | undefined): string {
   const candidate = Array.isArray(value) ? value[0] : value;
   return typeof candidate === "string" && candidate.startsWith("/admin") && !candidate.startsWith("//") ? candidate : "";
 }
 
-/** 读会话和查询参数都是请求阶段的事，所以放在 <Suspense> 里的这个组件中完成。 */
 async function LoginGate({ searchParams }: Pick<PageProps<"/admin/login">, "searchParams">) {
   if ((await getCurrentAdminId()) !== null) redirect("/admin");
   return <LoginForm next={safeNext((await searchParams).next)} />;
@@ -24,7 +22,6 @@ async function LoginGate({ searchParams }: Pick<PageProps<"/admin/login">, "sear
 export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login">) {
   return (
     <>
-      {/* 登录页不在后台布局里，所以自带一条只写站名的顶栏。 */}
       <header className="sticky top-0 z-40 border-b border-rule-strong bg-bar text-bar-fg">
         <div className="page-container flex h-[72px] items-center gap-x-5">
           <Link href="/" className="font-display text-xl leading-none font-semibold tracking-[-0.01em] text-ink">

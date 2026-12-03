@@ -16,7 +16,6 @@ type FormAction = (previous: ActionState, formData: FormData) => Promise<ActionS
 
 const EMPTY: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 专题的新建和编辑表单。正文是 Markdown。 */
 export function TopicForm({ topic, id }: { topic?: TopicRow | null; id?: number }) {
   const action: FormAction = topic && id !== undefined ? updateTopic.bind(null, id) : createTopic;
   const [state, formAction] = useActionState(action, EMPTY);

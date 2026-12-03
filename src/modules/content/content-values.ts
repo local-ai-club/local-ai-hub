@@ -3,12 +3,6 @@ import { toSearchField } from "@/modules/search/tokenize";
 
 import type { ToolInput, TopicInput } from "./schemas";
 
-/**
- * 把一份合法的输入变成可以写进数据表的字段。种子导入和后台编辑共用，
- * 保证两条路径写出来的检索文本、仓库名这些派生字段完全一致。
- */
-
-/** 从仓库地址里取出 owner/name，抓取星标数时要用。 */
 export function repoFullNameOf(repoUrl: string | null | undefined): string | null {
   const match = repoUrl ? /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/?$/.exec(repoUrl) : null;
   return match?.[1] && match?.[2] ? `${match[1]}/${match[2]}` : null;
@@ -60,7 +54,6 @@ export function topicContentValues(
   };
 }
 
-/** 动态条目的检索文本：标题部分是原标题加中文标题，正文部分是原文摘要加中文导读。 */
 export function feedItemSearchValues(item: {
   title: string;
   titleZh?: string | null;

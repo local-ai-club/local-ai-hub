@@ -6,8 +6,7 @@ import { SITE } from "@/lib/site";
 
 import "./globals.css";
 
-// 字体自托管，构建时不需要访问任何字体服务。
-// 拉丁字只声明 400 这一档：标题请求 600 时拉丁字不做仿粗，中文照常用半粗以外的真实字重见全局样式。
+// 仅声明 400 字重并配合 font-synthesis: none，避免拉丁标题触发仿粗。
 const grotesk = localFont({
   src: "./fonts/SchibstedGrotesk-latin.woff2",
   variable: "--font-grotesk",
@@ -24,8 +23,7 @@ const jetbrainsMono = localFont({
   adjustFontFallback: false,
 });
 
-// 根布局的元数据会被预渲染进静态外壳，所以这里只放不随请求和部署环境变化的字段；
-// canonical 和分享卡片的绝对地址由各页面的 generateMetadata 给出，SITE_URL 因此要在构建时就读得到。
+// 根布局会预渲染为静态外壳，此处不写入依赖部署环境的 SITE_URL。
 export const metadata: Metadata = {
   title: {
     default: `${SITE.name} · ${SITE.title}`,

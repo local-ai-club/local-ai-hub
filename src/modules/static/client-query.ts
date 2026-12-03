@@ -1,6 +1,7 @@
+import { PAGE_SIZE, SEARCH_LIMITS } from "@/modules/content/contracts";
 import type { FeedFilters, SearchFilters, ToolFilters } from "@/modules/content/filters";
 import type { FeedItemListItem, SearchResults, ToolListItem, TopicListItem } from "@/modules/content/queries";
-import { tokenize } from "@/modules/search/tokenize";
+import { MAX_QUERY_TOKENS, tokenize } from "@/modules/search/tokenize";
 
 import {
   toFeedListItem,
@@ -11,11 +12,8 @@ import {
   type StaticTopicRecord,
 } from "./types";
 
-const MAX_QUERY_TOKENS = 12;
+export const STATIC_PAGE_SIZE = PAGE_SIZE;
 
-export const STATIC_PAGE_SIZE = { tools: 24, feed: 24, searchItems: 12 } as const;
-
-/** 与服务端 buildTsquery 对齐：最多取 12 个去重词元。 */
 export function parseClientTokens(query: string): string[] {
   return [...new Set(tokenize(query))].slice(0, MAX_QUERY_TOKENS);
 }
@@ -24,12 +22,6 @@ function splitField(field: string): string[] {
   return field ? field.split(" ") : [];
 }
 
-/**
- * 与服务端 Postgres relevanceScore 1:1 对齐的相关性计分：
- * - 支持前缀匹配（如输入 oll 命中 ollama）
- * - 标题命中 1 词 +2 分，任意位置命中 1 词 +1 分
- * - 未命中任何词返回 0
- */
 export function scoreStaticRecord(
   record: { searchTitle: string; searchBody: string },
   queryTokens: string[],
@@ -69,13 +61,11 @@ function compareIsoDateDesc(a: string | null, b: string | null): number {
   return b.localeCompare(a);
 }
 
-/** 纯前端工具目录筛选、排序与分页，行为与 Postgres listToolsPage 一致。 */
 export function queryStaticTools(
   allTools: readonly StaticToolRecord[],
   filters: ToolFilters,
   pageSize: number = STATIC_PAGE_SIZE.tools,
 ): { items: ToolListItem[]; total: number } {
-  // 与服务端 SQL 对齐：无有效词元（如单字母或虚词）时忽略关键词条件，继续应用其他筛选。
   const tokens = parseClientTokens(filters.q);
 
   const matched: Array<{ record: StaticToolRecord; score: number }> = [];
@@ -124,7 +114,6 @@ export function queryStaticTools(
   return { items: pageItems, total: matched.length };
 }
 
-/** 纯前端动态流筛选、排序与分页，行为与 Postgres listFeedItems 一致。 */
 export function queryStaticFeed(
   allItems: readonly StaticFeedRecord[],
   filters: FeedFilters,
@@ -149,7 +138,6 @@ export function queryStaticFeed(
   };
 }
 
-/** 纯前端全站三分组搜索（工具 / 技术方案 / 动态），行为与 Postgres searchAll 一致。 */
 export function searchStaticSite(
   data: {
     tools: readonly StaticToolRecord[];
@@ -173,14 +161,14 @@ export function searchStaticSite(
         compareNullableNumberDesc(a.record.stars, b.record.stars) ||
         a.record.slug.localeCompare(b.record.slug),
     )
-    .slice(0, 8)
+    .slice(0, SEARCH_LIMITS.tools)
     .map(({ record }) => toToolListItem(record));
 
   const matchedTopics: TopicListItem[] = data.topics
     .map((record) => ({ record, score: scoreStaticRecord(record, tokens) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.record.sortOrder - b.record.sortOrder || a.record.slug.localeCompare(b.record.slug))
-    .slice(0, 4)
+    .slice(0, SEARCH_LIMITS.topics)
     .map(({ record }) => toTopicListItem(record));
 
   const matchedFeed = data.feed

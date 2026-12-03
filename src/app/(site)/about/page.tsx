@@ -6,10 +6,6 @@ import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SITE, SITE_URL } from "@/lib/site";
 
-/**
- * 元数据属于预渲染的静态外壳，所以这里不读任何请求阶段才有的值。
- * 站点的公开地址 SITE_URL 因此必须在构建时就存在。
- */
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
@@ -35,7 +31,7 @@ export default function AboutPage() {
         <header>
           <h1 className="font-display text-[36px] leading-[1.15] font-semibold tracking-[-0.02em]">关于本站</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-2">
-            {SITE.name} 只关注一件事：在自己的设备上运行 AI 模型。这里把三样东西放在一处：可以挑选的工具、讲清取舍的技术方案、审核后发布的动态。
+            {SITE.name} 只关注一件事：在自己的设备上运行 AI 模型。这里把三样东西放在一处：可以挑选的工具、讲清取舍的技术方案、经白名单规则或审核后发布的动态。
           </p>
         </header>
 
@@ -44,7 +40,7 @@ export default function AboutPage() {
             <Link href="/directory" className="text-seal hover:underline">
               工具目录
             </Link>
-            收录推理引擎、聊天客户端、知识库、编程助手、图像生成、语音等分类下的应用，可以按分类、平台、算力门槛、收费模式和所属专题筛选。
+            收录推理引擎、聊天客户端、知识库、编程助手、图像生成、语音等分类下的应用，可以按分类、平台、算力门槛、收费模式、是否开源和所属专题筛选。
           </p>
           <p>
             <Link href="/topics" className="text-seal hover:underline">
@@ -63,7 +59,7 @@ export default function AboutPage() {
         <Block title="质量是怎么保证的">
           <p>内容只来自一份来源白名单，由程序定时抓取，不会漫无目的地从整个互联网上收集。</p>
           <p>
-            少数官方来源（Ollama、vLLM、Qwen、LM Studio 的博客和版本发布）的相关内容会直接发布，其余来源的内容都要经过审核。审核时可以改写中文标题和导读、归到对应专题，不合适的直接拒绝。
+            少数官方来源（Ollama 博客与版本发布、vLLM 版本发布、Qwen 与 LM Studio 官方博客）的相关内容会直接发布，其余来源的内容都要经过审核。审核时可以改写中文标题和导读、归到对应专题，不合适的直接拒绝。
           </p>
           <p>每个工具条目都标注了核实日期。信息会过时，所以详情页总是给出官网、仓库和文档的链接，以原文为准。</p>
         </Block>

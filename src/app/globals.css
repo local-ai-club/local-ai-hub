@@ -2,10 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * 字体：一种怪诞体从头用到尾，显示和正文都是它；中文落到系统黑体。
- * 标题请求 600 字重时，拉丁字形不做仿粗，保持 400 的字面；中文照常用半粗，否则和正文分不开。
- */
 @theme {
   --font-display: var(--font-grotesk), -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
@@ -15,13 +11,6 @@
     monospace, "PingFang SC", "Microsoft YaHei", "Noto Sans SC";
 }
 
-/*
- * 一张未涂布的近白纸：墨色从不用纯黑，只有一种强调色，即骑缝章的紫。
- * 紫有两个值：深的那个用于文字和线条（与纸面对比度 6:1），浅的那个只做底色和选中态。
- * 琥珀和朱红只在表达状态时出现。
- * 读者白天在明亮的房间、夜里在昏暗的房间阅读，所以纸面是默认，深色是同一张纸的负片。
- * 所有文字色与纸面的对比度都不低于 4.5:1。
- */
 :root {
   --paper: #f5f4f6;
   --paper-warm: #faf6f5;
@@ -30,7 +19,6 @@
   --ink-2: #5c5e61;
   --ink-3: #6a6c6e;
   --seal: #5053a8;
-  --seal-strong: #43469a;
   --seal-pale: #9a9cd9;
   --seal-tint: #dcddf3;
   --bar: #f5f4f6;
@@ -39,7 +27,6 @@
   --rule: #d8d6d4;
   --rule-strong: #c9c7c4;
   --amber: #8a5a12;
-  --amber-tint: #f3e6cc;
   --red: #a32b22;
   --red-tint: #f5ddd9;
   --selection: #dcddf3;
@@ -54,7 +41,6 @@
   --ink-2: #b7b6bf;
   --ink-3: #a3a2ad;
   --seal: #b9bbf0;
-  --seal-strong: #d0d1f7;
   --seal-pale: #7d80c4;
   --seal-tint: #26284d;
   --bar: #121214;
@@ -63,7 +49,6 @@
   --rule: #2c2c31;
   --rule-strong: #41414a;
   --amber: #e2b15c;
-  --amber-tint: #3a2e18;
   --red: #f0968c;
   --red-tint: #3c211e;
   --selection: #33356b;
@@ -76,7 +61,6 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-seal: var(--seal);
-  --color-seal-strong: var(--seal-strong);
   --color-seal-pale: var(--seal-pale);
   --color-seal-tint: var(--seal-tint);
   --color-bar: var(--bar);
@@ -85,7 +69,6 @@
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-amber: var(--amber);
-  --color-amber-tint: var(--amber-tint);
   --color-red: var(--red);
   --color-red-tint: var(--red-tint);
 }
@@ -111,7 +94,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* 纸面的两个角各带一点色偏，右上偏暖，左下偏绿。固定在视口上，整张纸始终不中性。 */
   body::before {
     content: "";
     position: fixed;
@@ -131,13 +113,12 @@
     font-style: normal;
   }
 
-  /* 正文里的强调允许拉丁字做仿粗，否则英文词在 strong 里看不出差别。 */
+  /* SchibstedGrotesk 仅声明 400 字重且全局关闭 font-synthesis，此处单独允许加粗合成。 */
   strong,
   b {
     font-synthesis: weight;
   }
 
-  /* 浏览器自带的那几样也归入这张纸。 */
   ::selection {
     background: var(--selection);
     color: var(--ink);
@@ -193,7 +174,6 @@
   }
 }
 
-/* 这张纸上不用斜体。 */
 em,
 i,
 cite,
@@ -203,7 +183,6 @@ dfn {
   font-style: normal;
 }
 
-/* 等宽字的小标签：导航、字段名、状态。 */
 @utility token-label {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -213,7 +192,6 @@ dfn {
   text-transform: uppercase;
 }
 
-/* 版心：最宽 84rem。左右页边在宽屏上各 80px。 */
 @utility page-container {
   margin-inline: auto;
   width: 100%;
@@ -229,19 +207,6 @@ dfn {
   }
 }
 
-/* 栏距：桌面 40px，窄屏 20px。 */
-@utility col-gap {
-  gap: 1.25rem;
-
-  @media (min-width: 64rem) {
-    gap: 2.5rem;
-  }
-}
-
-/*
- * 套准十字：图版四个角上各一个，标记这块内容的边界。
- * 每个标记 14px 见方，中心正好落在角上。
- */
 .crop-mark {
   position: absolute;
   width: 14px;
@@ -271,10 +236,6 @@ dfn {
   width: 1px;
 }
 
-/*
- * 骑缝章：一枚压印的圆章，写明这条内容核实过、何时核实（只说核实，不说是谁签的字）。
- * 外圈文字缓慢转动，25 秒一圈。章本身不响应鼠标：它是证据，不是控件，使用处都设了 pointer-events: none。
- */
 .stamp {
   color: var(--seal);
 }
@@ -295,24 +256,19 @@ dfn {
   }
 }
 
-/* 加载期间的占位：8px 的点阵，一块还没印上内容的区域。 */
 .dot-matrix {
   background-image: radial-gradient(circle, var(--rule-strong) 1.2px, transparent 1.3px);
   background-size: 8px 8px;
   background-position: 0 0;
 }
 
-/*
- * 专题正文的排版。行宽按块控制：文字、列表、引文最宽 36em，
- * 对比表不受这个限制，宽屏上用满整栏，七列才排得开；窄栏下再由 .table-wrap 拆成条目。
- */
 .article-body {
   font-size: 17px;
   line-height: 1.8;
 }
 
 .article-body > * {
-  /* 36 个汉字的宽度（正文 17px × 36）。用 px 而不是 em：em 按各块自己的字号算，标题下的线会比正文长出一截。 */
+  /* 用 612px 而非 em，避免大字号标题按自身 em 计算后比正文宽。 */
   max-width: 612px;
 }
 
@@ -320,7 +276,7 @@ dfn {
   max-width: none;
 }
 
-/* 点小目录跳到某个小节时，标题停在吸顶的顶栏（宽屏上还有小目录那一行）下方。 */
+/* 锚点滚动偏移需避开吸顶顶栏（宽屏再叠加小目录高度）。 */
 .article-body h2,
 .article-body h3 {
   scroll-margin-top: 4.5rem;
@@ -378,7 +334,6 @@ dfn {
   margin-top: 0.4em;
 }
 
-/* 段落和列表项的最后一行尽量不留孤字。 */
 .article-body p,
 .article-body li {
   text-wrap: pretty;
@@ -430,7 +385,6 @@ dfn {
   height: auto;
 }
 
-/* 表格：上下各一条墨线，中间是发丝线。 */
 .article-body table,
 .spec-table {
   width: 100%;
@@ -456,7 +410,6 @@ dfn {
   padding-inline: 0.75rem;
 }
 
-/* 第一列是维度或名称，保持一行，读起来才能逐行对照。 */
 .article-body tr > :first-child {
   white-space: nowrap;
 }
@@ -478,17 +431,10 @@ dfn {
   border-bottom: 0;
 }
 
-/* 表格容器按自己的实际宽度判断宽窄：同一篇正文，宽屏上表格用满整栏，窄屏上只有屏宽减去页边距。 */
 .article-body .table-wrap {
   container: article-table / inline-size;
 }
 
-/*
- * 窄栏（不到 52rem）：三列以上的对比表按行拆成一条条的条目，每格左边是列名，右边是取值。
- * 七列的表压进手机屏宽时每列只剩四五个字，竖着排成一条，没法读。
- * 宽栏里表格保持并排，才能逐列对照；逐条比对时不会出现分隔符开头的折行。
- * 列名和 table-compare 类名来自 remark-table-labels。
- */
 @container article-table (width < 52rem) {
   .article-body table.table-compare > thead {
     position: absolute;
@@ -531,7 +477,6 @@ dfn {
     color: var(--ink-3);
   }
 
-  /* 第一列是名称或维度，当作这一条的标题，单独占一行，不再重复列名。 */
   .article-body table.table-compare td:first-child {
     display: block;
     padding: 0 0 0.45rem;
@@ -546,7 +491,6 @@ dfn {
   }
 }
 
-/* 规格表：左列是字段名，右列是取值。字段名不折行；列宽要把内边距算进去，否则“GitHub 星标”会掉下一个字。 */
 .spec-table th[scope="row"] {
   width: 10.5em;
   white-space: nowrap;

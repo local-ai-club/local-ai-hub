@@ -8,13 +8,7 @@ import {
 } from "@/modules/content/contracts";
 import { httpUrlField, toolInputSchema, topicInputSchema } from "@/modules/content/schemas";
 
-/**
- * 后台表单的校验规则。客户端和服务端共用同一份，错误提示的文案也在这里。
- * 表单数据先转成普通对象再交给 Zod，所以 checkbox 这类字段需要先归一化。
- */
-
 export { toolInputSchema, topicInputSchema };
-export type { ToolInput, TopicInput } from "@/modules/content/schemas";
 
 export const sourceInputSchema = z
   .object({
@@ -31,10 +25,9 @@ export const sourceInputSchema = z
     note: z.string().trim().max(200).optional(),
   })
   .refine((value) => (value.type === "hn_query" || value.type === "arxiv_query" ? !!value.query : !!value.url), {
-    message: "订阅类来源需要地址，检索类来源需要检索词",
+    error: "订阅类来源需要地址，检索类来源需要检索词",
     path: ["url"],
   });
-export type SourceInput = z.infer<typeof sourceInputSchema>;
 
 export const feedItemEditSchema = z.object({
   titleZh: z.string().trim().max(200).optional(),
@@ -44,7 +37,6 @@ export const feedItemEditSchema = z.object({
   itemType: z.enum(FEED_ITEM_TYPES),
   isFeatured: z.boolean(),
 });
-export type FeedItemEdit = z.infer<typeof feedItemEditSchema>;
 
 export const loginSchema = z.object({
   email: z.email({ error: "请填写有效的邮箱地址" }),
@@ -56,21 +48,18 @@ export type FieldErrors = Record<string, string[]>;
 export interface ActionState {
   ok: boolean;
   error: string | null;
-  /** 成功时给操作者看的一句话，例如一次抓取的结果。 */
   message?: string;
   fieldErrors?: FieldErrors;
 }
 
 export const successState: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 编辑类操作成功后留在原页，给操作者一句确认。 */
 export const savedState: ActionState = { ok: true, error: null, message: "已保存，访客看到的页面会随即更新。", fieldErrors: {} };
 
 export function failureState(error: string, fieldErrors?: FieldErrors): ActionState {
   return { ok: false, error, fieldErrors };
 }
 
-/** 把 Zod 的错误整理成"字段名 → 提示"，表单可以直接贴到对应输入框下面。 */
 export function fieldErrorsOf(error: z.ZodError): FieldErrors {
   return error.issues.reduce<Record<string, string[]>>((acc, issue) => {
     const key = issue.path.length === 0 ? "highlights" : issue.path.map(String).join(".");
@@ -79,16 +68,12 @@ export function fieldErrorsOf(error: z.ZodError): FieldErrors {
   }, {});
 }
 
-/* ---------- 表单数据到普通对象的转换 ---------- */
-
 const str = (value: FormDataEntryValue | null) => (typeof value === "string" ? value : "");
 
-/** checkbox 只有勾选时才会出现在表单数据里。 */
 const checked = (formData: FormData, key: string) => formData.get(key) !== null;
 
 const optionalText = (formData: FormData, key: string) => str(formData.get(key)).trim() || undefined;
 
-/** 多行文本，每行一条，空行忽略。 */
 const lines = (value: string) =>
   value
     .split(/\r?\n/)

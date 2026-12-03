@@ -1,8 +1,4 @@
-/**
- * 独立脚本不会像 next dev 那样自动读取 .env.local，这里补上。
- * 必须是每个脚本的第一个 import，后面的模块才能读到环境变量。
- * 已经在进程环境里设置的变量优先，不会被文件覆盖。
- */
+// 独立脚本不会自动加载 .env.local，须作为首条 import 引入。
 try {
   process.loadEnvFile(".env.local");
 } catch (error) {

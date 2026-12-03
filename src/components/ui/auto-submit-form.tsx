@@ -6,10 +6,6 @@ import { useTransition } from "react";
 
 import { asRoute } from "@/lib/routes";
 
-/**
- * 用下拉框筛选的 GET 表单。没有 JavaScript 时是一个带"应用"按钮的普通表单；
- * 有 JavaScript 时一改就提交，并且不把空值的参数带进地址。
- */
 export function AutoSubmitForm({
   action,
   className,

@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** 取数期间的占位：一块 8px 的点阵，形状和它要替换的内容一致，内容到达时不会跳动。 */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return <span aria-hidden className={cn("dot-matrix block", className)} style={style} />;
 }

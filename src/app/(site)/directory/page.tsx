@@ -75,7 +75,7 @@ async function DirectoryBody({ searchParams }: Pick<Props, "searchParams">) {
       case "hardware":
         return HARDWARE_LABELS[value as keyof typeof HARDWARE_LABELS] ?? value;
       case "open":
-        return "只看开源";
+        return value === "false" ? "只看闭源" : "只看开源";
       case "topic":
         return topicList.find((topic) => topic.slug === value)?.name ?? value;
     }
@@ -91,6 +91,11 @@ async function DirectoryBody({ searchParams }: Pick<Props, "searchParams">) {
 
   const pages = totalPages(total, PAGE_SIZE.tools);
   const hasAnyFilter = filters.q !== "" || chips.length > 0;
+  const hiddenParams = Object.fromEntries(
+    Object.entries(base).flatMap(([key, value]) =>
+      key === "q" || key === "page" || value === undefined || value === "" ? [] : [[key, String(value)]],
+    ),
+  );
 
   return (
     <>
@@ -100,6 +105,7 @@ async function DirectoryBody({ searchParams }: Pick<Props, "searchParams">) {
           defaultValue={filters.q}
           placeholder="在目录里搜索，例如：量化、ollama、RAG"
           className="w-full sm:w-96"
+          hiddenParams={hiddenParams}
         />
         <SortLinks
           label="排序方式"

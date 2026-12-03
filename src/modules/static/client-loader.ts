@@ -44,9 +44,6 @@ export function searchParamsToRecord(params: URLSearchParams): Record<string, st
   return record;
 }
 
-/**
- * 拦截同路径普通左键点击，把筛选/排序/翻页链接变成客户端无刷新跳转，同时保留 URL 可分享与前进后退。
- */
 export function interceptSamePathClick(
   event: MouseEvent<HTMLElement>,
   pathname: string,

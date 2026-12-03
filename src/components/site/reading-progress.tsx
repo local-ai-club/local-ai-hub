@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * 阅读进度：页面顶部一条随滚动伸展的专色细线，只在专题正文页上出现。
- * 它做的是一件具体的事：告诉读者这篇长文读到了哪里。
- */
 export function ReadingProgress() {
   const bar = useRef<HTMLDivElement>(null);
 
