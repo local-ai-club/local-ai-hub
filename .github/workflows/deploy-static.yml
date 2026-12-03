@@ -1,9 +1,8 @@
 name: Deploy Static Site
 
 on:
-  push:
-    branches:
-      - main
+  # 供本地 /admin 的“发布最新内容到线上”按钮或 GitHub 手动触发；
+  # 代码推送 main 与 PR Preview 由 Cloudflare Workers Builds 自动处理，避免重复构建。
   workflow_dispatch:
 
 permissions:

@@ -2,6 +2,9 @@
   // Cloudflare Workers Static Assets 纯静态配置（零 Worker 入口，静态请求免费不限量）
   "name": "local-ai",
   "compatibility_date": "2026-12-03",
+  // 生产只走自定义域名避免重复收录，PR 预览单独启用 workers.dev Preview URLs
+  "workers_dev": false,
+  "preview_urls": true,
   "routes": [
     {
       "pattern": "local-ai.guoxudong.io",
