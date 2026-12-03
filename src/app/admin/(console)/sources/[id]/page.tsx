@@ -68,7 +68,7 @@ async function SourceEditBody({ id }: { id: number }) {
               ) : (
                 <p className="mt-3 text-sm leading-relaxed text-ink-3">这个来源还没有被抓取过。</p>
               )}
-              {source.lastError && <p className="mt-3 text-[13px] leading-5 break-words text-red">{source.lastError}</p>}
+              {source.lastError && <p className="mt-3 text-[13px] leading-5 wrap-break-word text-red">{source.lastError}</p>}
             </section>
 
             <section>

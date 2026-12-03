@@ -3,7 +3,6 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/* 输入控件：直角，1px 描边，静止时是发丝线，获得焦点时变成墨线。 */
 const controlClass =
   "w-full border border-rule-strong bg-transparent px-3 text-[15px] leading-6 text-ink " +
   "placeholder:text-ink-3 focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-seal " +
@@ -48,12 +47,11 @@ export function Select({ className, invalid, children, ...props }: ComponentProp
   );
 }
 
-/** 原生的复选框，只用强调色把它归入这套色板。 */
 export function Checkbox({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       type="checkbox"
-      className={cn("h-4 w-4 shrink-0 accent-[var(--seal)]", className)}
+      className={cn("h-4 w-4 shrink-0 accent-seal", className)}
       {...props}
     />
   );
@@ -63,7 +61,6 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("block text-sm leading-6 font-medium text-ink", className)} {...props} />;
 }
 
-/** 一个勾选项：复选框和文字包在同一个 label 里，点文字也能勾。 */
 export function CheckboxField({ className, children, ...props }: ComponentProps<"input"> & { children: ReactNode }) {
   return (
     <label className={cn("flex cursor-pointer items-center gap-2 text-sm leading-6 text-ink", className)}>
@@ -73,7 +70,6 @@ export function CheckboxField({ className, children, ...props }: ComponentProps<
   );
 }
 
-/** 表单里的一栏：标签、控件、提示和错误。 */
 export function Field({
   label,
   hint,

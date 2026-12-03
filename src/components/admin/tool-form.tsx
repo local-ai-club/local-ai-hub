@@ -24,7 +24,6 @@ type FormAction = (previous: ActionState, formData: FormData) => Promise<ActionS
 
 const EMPTY: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 多选一组的复选框。 */
 function CheckboxGroup({
   name,
   options,
@@ -60,10 +59,6 @@ function Choices({ label, children, error }: { label: ReactNode; children: React
   );
 }
 
-/**
- * 目录条目的新建和编辑表单。没有传 id 是新建，传了 id 是编辑。
- * 校验在服务端做，这里的 fieldErrors 只是把它标到对应的输入框下面。
- */
 export function ToolForm({
   tool,
   id,
@@ -71,7 +66,6 @@ export function ToolForm({
 }: {
   tool?: ToolRow | null;
   id?: number;
-  /** 可选的专题，用名称而不是 slug 作为勾选项的文字。 */
   topics: Array<{ slug: string; name: string }>;
 }) {
   const action: FormAction = tool && id !== undefined ? updateTool.bind(null, id) : createTool;

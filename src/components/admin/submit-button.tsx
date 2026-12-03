@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 
 import { Button, type ButtonAppearance } from "@/components/ui/button";
 
-/** 提交按钮：提交期间禁用并改写文字，避免重复提交。 */
 export function SubmitButton({
   children,
   pendingLabel = "处理中…",

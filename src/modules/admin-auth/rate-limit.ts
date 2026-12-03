@@ -1,10 +1,5 @@
-/**
- * 登录失败的限流。状态放在进程内存里：这个站只有一个实例，重启后清零可以接受。
- */
-
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 8;
-/** 防止被恶意制造出无限多的键。 */
 const MAX_TRACKED_KEYS = 5_000;
 
 const failures = new Map<string, { count: number; resetAt: number }>();
@@ -14,7 +9,6 @@ function prune(now: number) {
   for (const [key, record] of failures) {
     if (record.resetAt <= now) failures.delete(key);
   }
-  // 清完过期项还是太满，就把最早的一条丢掉。
   if (failures.size >= MAX_TRACKED_KEYS) {
     const oldest = failures.keys().next().value;
     if (oldest !== undefined) failures.delete(oldest);

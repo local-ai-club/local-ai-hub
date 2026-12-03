@@ -1,44 +1,45 @@
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { feedItems, tools, type Database } from "@/db";
 
 import { fetchJson } from "./http";
 
 const DAY_MS = 86_400_000;
-
-/** 标题去重的回看窗口：同一件事在不同来源之间通常几天内就会重复出现。 */
 const TITLE_WINDOW_DAYS = 14;
+const TITLE_LOOKUP_CHUNK = 500;
 
-/** 最近是否已经有一条标题相同的条目。 */
-export async function titleSeenRecently(db: Database, titleKey: string, now: Date): Promise<boolean> {
-  const rows = await db
-    .select({ id: feedItems.id })
-    .from(feedItems)
-    .where(
-      and(
-        eq(feedItems.titleKey, titleKey),
-        sql`${feedItems.createdAt} >= ${new Date(now.getTime() - TITLE_WINDOW_DAYS * DAY_MS)}`,
-      ),
-    )
-    .limit(1);
-  return rows.length > 0;
+export async function findRecentTitleKeys(
+  db: Database,
+  titleKeys: Array<string | null | undefined>,
+  now: Date,
+): Promise<Set<string>> {
+  const unique = [...new Set(titleKeys.filter((key): key is string => typeof key === "string" && key.length > 0))];
+  const seen = new Set<string>();
+  if (unique.length === 0) return seen;
+
+  const cutoff = new Date(now.getTime() - TITLE_WINDOW_DAYS * DAY_MS);
+  for (let i = 0; i < unique.length; i += TITLE_LOOKUP_CHUNK) {
+    const chunk = unique.slice(i, i + TITLE_LOOKUP_CHUNK);
+    const rows = await db
+      .select({ titleKey: feedItems.titleKey })
+      .from(feedItems)
+      .where(and(inArray(feedItems.titleKey, chunk), gte(feedItems.createdAt, cutoff)));
+    for (const row of rows) {
+      if (row.titleKey) seen.add(row.titleKey);
+    }
+  }
+  return seen;
 }
 
 interface GitHubRepo {
   stargazers_count?: number;
-  archived?: boolean;
-  pushed_at?: string | null;
 }
 
-/**
- * 刷新目录条目的 GitHub 星标数。
- * 未登录时 GitHub 每小时只允许 60 次请求，所以没有令牌时每轮只刷新最久没更新的一小批。
- * 触发限流就停下，下一轮接着刷。
- */
 export async function refreshStars(
   db: Database,
   options: { now: Date; githubToken?: string | null },
 ): Promise<{ refreshed: number; error: string | null }> {
+  // 未鉴权 GitHub REST API 限额 60 req/hr，无 token 时缩减单轮批量。
   const limit = options.githubToken ? 120 : 30;
   const headers: Record<string, string> = {
     accept: "application/vnd.github+json",
@@ -53,21 +54,35 @@ export async function refreshStars(
     .orderBy(sql`${tools.starsFetchedAt} asc nulls first`, asc(tools.id))
     .limit(limit);
 
-  let refreshed = 0;
+  const updates: Array<{ id: number; stars: number }> = [];
+  let rateError: string | null = null;
   for (const row of rows) {
     const fullName = row.repoFullName as string;
     try {
       const repo = await fetchJson<GitHubRepo>(`https://api.github.com/repos/${fullName}`, { headers });
       if (typeof repo.stargazers_count !== "number") continue;
-      await db.update(tools).set({ stars: repo.stargazers_count, starsFetchedAt: options.now }).where(eq(tools.id, row.id));
-      refreshed++;
+      updates.push({ id: row.id, stars: repo.stargazers_count });
     } catch (error) {
       const status = (error as { status?: number }).status;
-      // 限流或鉴权问题：继续请求只会继续失败，留给下一轮。
       if (status === 403 || status === 429 || status === 401) {
-        return { refreshed, error: `GitHub 接口返回 ${status}，可能是请求额度用完了` };
+        rateError = `GitHub 接口返回 ${status}，可能是请求额度用完了`;
+        break;
       }
     }
   }
-  return { refreshed, error: null };
+
+  if (updates.length > 0) {
+    const valuesSql = sql.join(
+      updates.map((u) => sql`(${u.id}::integer, ${u.stars}::integer)`),
+      sql`, `,
+    );
+    await db.execute(sql`
+      update ${tools} as t
+      set stars = v.stars, stars_fetched_at = ${options.now.toISOString()}::timestamptz
+      from (values ${valuesSql}) as v(id, stars)
+      where t.id = v.id
+    `);
+  }
+
+  return { refreshed: updates.length, error: rateError };
 }

@@ -1,2 +1,2 @@
 export * from "./schema";
-export { closeDatabase, getDatabase, type Database } from "./client";
+export { closeDatabase, getDatabase, isUniqueViolation, type Database } from "./client";

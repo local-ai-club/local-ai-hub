@@ -7,12 +7,6 @@ import type {
 } from "@/modules/content/contracts";
 import type { FeedFacets, FeedItemListItem, ToolFacets, ToolListItem, TopicListItem } from "@/modules/content/queries";
 
-/**
- * 构建期导出的纯静态公开数据契约。
- * 严格只包含已发布（published / approved）且允许公开展示的字段，
- * 不含管理员信息、抓取原文 raw、内部备注或未审核条目。
- */
-
 export interface StaticToolRecord {
   slug: string;
   name: string;
@@ -27,7 +21,6 @@ export interface StaticToolRecord {
   featured: boolean;
   verifiedAt: string | null;
   topicSlugs: string[];
-  /** 已分词并去重的检索词（空格分隔），复用 Postgres 相同的中英文分词规则。 */
   searchTitle: string;
   searchBody: string;
 }

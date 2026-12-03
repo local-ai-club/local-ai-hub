@@ -4,8 +4,9 @@ import { asc, desc, eq } from "drizzle-orm";
 
 import { feedItems, sources, tools, topics, type Database } from "@/db";
 import { SECURITY_HEADERS } from "@/lib/security-headers";
-import { SITE, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import type { FeedFacets, ToolFacets } from "@/modules/content/queries";
+import { escapeXml, renderRssXml } from "@/modules/content/rss";
 import { approvedItem, newestFirst, publishedTool, starsFirst, verifiedFirst } from "@/modules/search/search-queries";
 
 import { computePublicContentHash } from "./public-hash";
@@ -19,53 +20,8 @@ import type {
   StaticTopicsPayload,
 } from "./types";
 
-function escapeXml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-const rfc822 = (date: Date) => date.toUTCString();
-
 export function renderStaticFeedXml(items: StaticFeedRecord[], siteUrl: string): string {
-  const recent = items.slice(0, 40);
-  const latest = recent.reduce<Date | null>((newest, item) => {
-    if (!item.publishedAt) return newest;
-    const date = new Date(item.publishedAt);
-    return !newest || date > newest ? date : newest;
-  }, null);
-
-  const rendered = recent.map((item) => {
-    const title = item.titleZh ?? item.title;
-    const description = item.summaryZh ?? item.excerpt;
-    return [
-      "    <item>",
-      `      <title>${escapeXml(title)}</title>`,
-      `      <link>${escapeXml(item.url)}</link>`,
-      `      <guid isPermaLink="false">${escapeXml(item.url)}</guid>`,
-      ...(item.publishedAt ? [`      <pubDate>${rfc822(new Date(item.publishedAt))}</pubDate>`] : []),
-      `      <category>${escapeXml(item.sourceName)}</category>`,
-      `      <description>${escapeXml(description)}</description>`,
-      "    </item>",
-    ].join("\n");
-  });
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>${escapeXml(`${SITE.name} · ${SITE.title}`)}</title>
-    <link>${escapeXml(siteUrl)}</link>
-    <description>${escapeXml(SITE.description)}</description>
-    <language>zh-cn</language>
-    <lastBuildDate>${rfc822(latest ?? new Date())}</lastBuildDate>
-    <atom:link href="${escapeXml(`${siteUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>
-${rendered.join("\n")}
-  </channel>
-</rss>
-`;
+  return renderRssXml(items, siteUrl);
 }
 
 export function renderStaticSitemapXml(
@@ -157,11 +113,6 @@ export interface ExportStaticResult {
   topicSlugs: string[];
 }
 
-/**
- * 从数据库拉取公开内容并写入目标 public 目录：
- * - data/tools.json, data/topics.json, data/feed.json, data/meta.json
- * - feed.xml, sitemap.xml, robots.txt, _headers
- */
 export async function exportStaticArtifacts(
   db: Database,
   publicDir: string,

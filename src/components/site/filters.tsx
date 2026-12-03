@@ -17,11 +17,6 @@ import {
 import type { ToolFilters } from "@/modules/content/filters";
 import type { ToolFacets } from "@/modules/content/queries";
 
-/**
- * 筛选面板。每一项都是一个普通的链接：点一次选中，再点一次取消，
- * 不依赖 JavaScript，地址栏里始终是一份可以直接分享的筛选条件。
- */
-
 export interface FilterOption {
   value: string;
   label: string;
@@ -32,7 +27,6 @@ export interface FilterOption {
 
 export interface FilterGroupData {
   title: string;
-  /** 当前选中的值。 */
   active?: string;
   options: FilterOption[];
 }
@@ -47,7 +41,7 @@ function FilterGroup({ title, options, active }: FilterGroupData) {
           return (
             <li key={option.value || "all"} className="border-b border-rule last:border-b-0">
               <a
-                href={asRoute(option.href)}
+                href={option.href}
                 aria-current={isActive ? "true" : undefined}
                 title={option.hint}
                 className={cn(
@@ -84,7 +78,6 @@ export function FilterPanel({ groups, className }: { groups: FilterGroupData[]; 
   );
 }
 
-/** 当前生效的筛选。每一枚都能单独点掉。 */
 export function ActiveFilters({
   chips,
   trailing,
@@ -98,7 +91,7 @@ export function ActiveFilters({
       {chips.map((chip) => (
         <a
           key={chip.key}
-          href={asRoute(chip.href)}
+          href={chip.href}
           className="inline-flex max-w-full items-center gap-1.5 bg-seal-tint/70 px-2 py-0.5 text-[13px] leading-5 text-ink hover:bg-seal-tint"
         >
           <span className="truncate">{chip.label}</span>
@@ -111,7 +104,6 @@ export function ActiveFilters({
   );
 }
 
-/** 排序切换。同样是链接，当前排序是实心墨块。 */
 export function SortLinks({
   label,
   current,
@@ -146,7 +138,6 @@ export function SortLinks({
   );
 }
 
-/** 目录页筛选面板的全部选项。每一组第一项是"不限"，指向去掉该条件后的地址。 */
 export function directoryFilterGroups({
   facets,
   filters,
@@ -156,9 +147,7 @@ export function directoryFilterGroups({
 }: {
   facets: ToolFacets;
   filters: ToolFilters;
-  /** 切换某个条件后的地址。 */
   hrefFor: (key: string, value: string) => string;
-  /** 去掉某个条件后的地址。 */
   clearHrefFor: (key: string) => string;
   topics: Array<{ slug: string; name: string }>;
 }): FilterGroupData[] {

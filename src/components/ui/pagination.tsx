@@ -1,20 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { asRoute } from "@/lib/routes";
 import { pagination } from "@/modules/content/filters";
 import { cn } from "@/lib/utils";
 
 const linkClass =
   "inline-flex h-9 min-w-9 items-center justify-center px-2 font-mono text-[13px] leading-5 text-ink-2 transition-colors hover:text-seal";
 
-/** 翻页箭头：44px 见方的直角按钮，和这张纸上其余的控件一样没有圆角。 */
 const arrowClass =
   "inline-flex h-11 w-11 items-center justify-center rounded-none border border-rule-strong text-ink transition-colors hover:border-ink";
 
 interface PaginationProps {
   page: number;
   totalPages: number;
-  /** 给定页码，返回那一页的地址。 */
   hrefFor: (page: number) => string;
 }
 
@@ -25,7 +22,7 @@ export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
   return (
     <nav aria-label="分页" className="mt-6 flex items-center gap-2">
       {page > 1 ? (
-        <a href={asRoute(hrefFor(page - 1))} className={arrowClass} rel="prev">
+        <a href={hrefFor(page - 1)} className={arrowClass} rel="prev">
           <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
           <span className="sr-only">上一页</span>
         </a>
@@ -51,7 +48,7 @@ export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
             {entry}
           </span>
         ) : (
-          <a key={entry} href={asRoute(hrefFor(entry))} className={linkClass}>
+          <a key={entry} href={hrefFor(entry)} className={linkClass}>
             {entry}
           </a>
         ),
@@ -60,7 +57,7 @@ export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
       <span className="mx-2 h-5 w-px bg-rule-strong" aria-hidden />
 
       {page < totalPages ? (
-        <a href={asRoute(hrefFor(page + 1))} className={arrowClass} rel="next">
+        <a href={hrefFor(page + 1)} className={arrowClass} rel="next">
           <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden />
           <span className="sr-only">下一页</span>
         </a>

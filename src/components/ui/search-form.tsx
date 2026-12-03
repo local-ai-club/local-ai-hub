@@ -1,31 +1,30 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useId, type FormEvent } from "react";
+import { useId, type SyntheticEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
 interface SearchFormProps {
-  /** 提交到哪里：全站搜索页或目录页。 */
   action: string;
   defaultValue?: string;
   placeholder?: string;
   className?: string;
-  /** 静态导出模式下可传入客户端提交处理，避免整页刷新。 */
+  hiddenParams?: Record<string, string>;
   onSubmitQuery?: (query: string) => void;
 }
 
-/** 搜索框是一个普通的 GET 表单，不依赖 JavaScript 也能用。1px 墨线描边，不填底色。 */
 export function SearchForm({
   action,
   defaultValue = "",
   placeholder = "搜索工具、专题、动态",
   className,
+  hiddenParams,
   onSubmitQuery,
 }: SearchFormProps) {
   const id = useId();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     if (!onSubmitQuery) return;
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -35,6 +34,10 @@ export function SearchForm({
 
   return (
     <form action={action} role="search" onSubmit={handleSubmit} className={cn("relative", className)}>
+      {hiddenParams &&
+        Object.entries(hiddenParams).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
       <label htmlFor={id} className="sr-only">
         搜索
       </label>

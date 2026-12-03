@@ -5,13 +5,6 @@ import { SearchForm } from "@/components/ui/search-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SITE } from "@/lib/site";
 
-/**
- * 顶栏：一条吸顶的细线栏，始终停在纸的上沿。站名在左，搜索和主题切换在右，
- * 宽屏上导航也在这条栏里，居中。访客在任何一个页面都知道自己在哪里、怎么找东西。
- *
- * 窄屏上导航单独占一行，放在吸顶栏下面，不跟着吸顶：三行一起吸顶会一直挡住约七分之一的屏幕。
- * 两份导航按断点各显示一份，任一时刻页面上只有一份。
- */
 export function SiteHeader() {
   return (
     <>

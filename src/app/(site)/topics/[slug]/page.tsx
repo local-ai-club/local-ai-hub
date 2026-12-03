@@ -54,12 +54,10 @@ async function TopicBody({ params }: Pick<Props, "params">) {
   const topic = await getTopic(slug);
   if (!topic) notFound();
 
-  // 正文里的 [[tool:slug]] 和 [[topic:slug]] 要换成带名称的站内链接。
   const refs = extractRefs(topic.body);
   const [toolNames, topicNames, tools, feed, topicList] = await Promise.all([
     getToolNames([...refs.tools]),
     getTopicNames([...refs.topics]),
-    // 正文提到的工具全部列出，页头写的"相关工具 N 个"要和专题列表里的数字一致。
     getTopicTools(slug, 60),
     getTopicFeed(slug),
     listTopics(),
@@ -69,7 +67,6 @@ async function TopicBody({ params }: Pick<Props, "params">) {
     topic: (ref) => topicNames[ref] ?? null,
   });
   const headings = extractHeadings(markdown);
-  // 小目录只列二级标题，也就是必备的六个小节；三级标题在正文里。
   const sections = headings.filter((heading) => heading.level === 2);
   const position = topicList.findIndex((item) => item.slug === slug);
   const previous = position > 0 ? topicList[position - 1] : null;
@@ -107,10 +104,9 @@ async function TopicBody({ params }: Pick<Props, "params">) {
       </header>
 
       {sections.length > 0 && (
-        // 小目录：一行等宽字的链接。窄屏上可以横向滑动，不吸顶；宽屏上吸在顶栏下面，读到哪儿都能跳。
         <nav
           aria-label="本文小节"
-          className="-mx-5 mt-0 flex items-center gap-5 overflow-x-auto border-b border-rule bg-bar/90 px-5 backdrop-blur-sm lg:sticky lg:top-[73px] lg:z-30 lg:mx-0 lg:px-0"
+          className="-mx-5 mt-0 flex items-center gap-5 overflow-x-auto border-b border-rule bg-bar/90 px-5 backdrop-blur-sm sm:-mx-10 sm:px-10 lg:sticky lg:top-[73px] lg:z-30 lg:mx-0 lg:px-0"
         >
           <span className="token-label shrink-0 text-ink-3">本文小节</span>
           <ol className="flex items-center gap-6">
@@ -133,7 +129,6 @@ async function TopicBody({ params }: Pick<Props, "params">) {
         <TopicMarkdown markdown={markdown} />
       </div>
 
-      {/* 正文之后：这篇提到的工具，和这个专题下的动态。两栏并排，中间一条发丝线。 */}
       {(tools.length > 0 || feed.length > 0) && (
         <div className="relative mt-16 grid grid-cols-1 gap-12 border-t border-rule-strong pt-8 lg:grid-cols-2 lg:gap-10">
           <span aria-hidden className="absolute top-0 bottom-0 left-1/2 hidden w-px bg-rule-strong lg:block" />

@@ -2,11 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * 区块标题行：左边是标题，下压一条发丝线，右边是这个小节的排序依据或"全部"一类的出口。
- * 顺序是设计的一部分，所以它和标题同行，而不是标题上方的一个小标签。
- * 窄屏上两者上下排列，免得不换行的小字把标题挤成两行。
- */
 export function SectionHeading({
   title,
   note,
@@ -19,7 +14,6 @@ export function SectionHeading({
   note?: ReactNode;
   actions?: ReactNode;
   as?: "h1" | "h2";
-  /** compact 用在后台：同样是页面标题，但不必像公开站那样大。 */
   compact?: boolean;
   className?: string;
 }) {

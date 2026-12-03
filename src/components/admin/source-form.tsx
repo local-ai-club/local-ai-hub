@@ -15,7 +15,6 @@ type FormAction = (previous: ActionState, formData: FormData) => Promise<ActionS
 
 const EMPTY: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 抓取来源的新建和编辑表单。 */
 export function SourceForm({
   source,
   id,

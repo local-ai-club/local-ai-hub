@@ -6,7 +6,6 @@ import { runIngestAction } from "@/app/admin/actions";
 import { FormStatus } from "@/components/admin/form-status";
 import { SubmitButton } from "@/components/admin/submit-button";
 
-/** "立即抓取"按钮。抓取要跑十几秒到一分钟，期间按钮保持禁用。 */
 export function RunIngestButton({ className }: { className?: string }) {
   const [state, action] = useActionState(runIngestAction, null);
 

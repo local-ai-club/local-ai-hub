@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FeedRow } from "@/components/site/feed-row";
 import { ActiveFilters, SortLinks } from "@/components/site/filters";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/forms";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchParamsSync } from "@/components/ui/search-params-sync";
@@ -80,7 +81,6 @@ export function StaticFeedView({
   const facets = payload?.facets ?? initialFacets;
   const topicNames = payload?.topicNames ?? initialTopicNames;
 
-  // 默认首屏直接使用预渲染数据，不因拉取索引而重算，也避免索引失败覆盖已有首屏。
   const { items, total }: { items: FeedItemListItem[]; total: number } = useMemo(() => {
     if (isDefaultView) {
       return { items: initialItems.map(toFeedListItem), total: initialTotal };
@@ -216,13 +216,9 @@ export function StaticFeedView({
       {activeLoadError ? (
         <div className="border-b border-rule py-8">
           <p className="text-sm text-red">{activeLoadError}</p>
-          <button
-            type="button"
-            onClick={retryLoad}
-            className="mt-3 border border-ink px-3 py-1 text-xs font-mono text-ink hover:bg-ink hover:text-paper"
-          >
+          <Button size="sm" onClick={retryLoad} className="mt-3">
             重试加载索引
-          </button>
+          </Button>
         </div>
       ) : isLoadingFiltered ? (
         <p className="border-b border-rule py-8 text-sm text-ink-3">正在筛选动态条目…</p>

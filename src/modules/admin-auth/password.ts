@@ -1,12 +1,11 @@
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 
-/** 存储格式：scrypt$N$r$p$盐$哈希，盐和哈希用 base64url。 */
 const N = 32_768;
 const R = 8;
 const P = 1;
 const KEY_LENGTH = 64;
 const SALT_LENGTH = 16;
-/** 这组参数需要 32 MB 内存，刚好超过 OpenSSL 的默认上限，所以要显式放宽。 */
+// N=32768, r=8 超过 OpenSSL 默认 32 MiB scrypt maxmem 上限，需显式放宽。
 const MAX_MEMORY_BYTES = 64 * 1024 * 1024;
 
 function scrypt(password: string, salt: Buffer, keyLength: number): Promise<Buffer> {
@@ -23,7 +22,6 @@ export async function hashPassword(password: string): Promise<string> {
   return ["scrypt", N, R, P, salt.toString("base64url"), key.toString("base64url")].join("$");
 }
 
-/** 口令不对和记录格式不对都返回 false，不区分，避免泄露信息。 */
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const parts = stored.split("$");
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;

@@ -1,8 +1,3 @@
-/**
- * 内容领域的共享契约：分类、专题、枚举与中文标签。
- * 这是种子数据、数据库校验和界面文案的唯一来源，改动枚举值前先想清楚旧数据怎么办。
- */
-
 export const TOOL_CATEGORIES = [
   {
     id: "inference",
@@ -66,7 +61,6 @@ export const TOOL_CATEGORY_BY_ID = Object.fromEntries(
 export type ToolCategoryId = (typeof TOOL_CATEGORIES)[number]["id"];
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 
-/** 按 id 取分类。数据库里的分类是普通文本，遇到认不出的值时原样当作标签返回，不让页面崩掉。 */
 export function toolCategory(id: string): ToolCategory | { id: string; label: string; en: string; summary: string } {
   return TOOL_CATEGORY_BY_ID[id as ToolCategoryId] ?? { id, label: id, en: id, summary: "" };
 }
@@ -96,7 +90,6 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   web: "Web",
 };
 
-/** 本地算力门槛。none 表示这个条目本身不在本地跑模型（如模型站、资讯站）。 */
 export const HARDWARE_TIERS = ["cpu", "gpu", "high-end", "none"] as const;
 export type HardwareTier = (typeof HARDWARE_TIERS)[number];
 export const HARDWARE_LABELS: Record<HardwareTier, string> = {
@@ -168,7 +161,8 @@ export const SOURCE_TRUST_LABELS: Record<SourceTrust, string> = {
 };
 
 export const FEED_SORTS = ["latest", "score"] as const;
-export type FeedSort = (typeof FEED_SORTS)[number];
 
 export const TOOL_SORTS = ["recommended", "popular", "newest"] as const;
-export type ToolSort = (typeof TOOL_SORTS)[number];
+
+export const PAGE_SIZE = { tools: 24, feed: 24, searchItems: 12 } as const;
+export const SEARCH_LIMITS = { tools: 8, topics: 4 } as const;

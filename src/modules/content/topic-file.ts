@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-/** 专题 Markdown 文件头部用最简单的 key: value 写法，不引入 YAML 依赖。 */
-
 const topicMetaSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().min(1).max(40),
@@ -12,7 +10,6 @@ const topicMetaSchema = z.object({
 
 export type TopicMeta = z.infer<typeof topicMetaSchema>;
 
-/** 每篇专题必须有的二级标题，顺序即阅读顺序。 */
 export const TOPIC_SECTIONS = [
   "这篇解决什么问题",
   "先弄清几个概念",
@@ -25,7 +22,6 @@ export const TOPIC_SECTIONS = [
 export interface TopicFile {
   meta: TopicMeta;
   body: string;
-  /** 正文里缺少的必备小节，供导入脚本提示。 */
   missingSections: string[];
 }
 

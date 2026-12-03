@@ -1,6 +1,7 @@
 "use client";
 
-/** 某一块内容没加载出来时显示的内容。页眉页脚由使用它的布局提供。 */
+import { Button } from "@/components/ui/button";
+
 export function ErrorContent({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="py-24">
@@ -11,13 +12,9 @@ export function ErrorContent({ message, onRetry }: { message: string; onRetry: (
       <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
         {message} 多数情况下重新加载一次就好；如果反复出现，请把地址告诉站长。
       </p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-8 inline-flex h-10 cursor-pointer items-center bg-ink px-4 font-mono text-[13px] leading-none tracking-[0.08em] text-paper uppercase transition-colors hover:bg-transparent hover:text-ink hover:outline hover:outline-1 hover:outline-ink"
-      >
+      <Button variant="solid" onClick={onRetry} className="mt-8">
         重新加载
-      </button>
+      </Button>
     </div>
   );
 }

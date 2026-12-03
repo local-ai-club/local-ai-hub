@@ -10,7 +10,6 @@ const nextConfig: NextConfig = {
     ? {
         output: "export",
         images: { unoptimized: true },
-        env: { NEXT_PUBLIC_STATIC_EXPORT: "1" },
         // 控制静态导出 worker 数量，配合 DB_POOL_MAX=1 将构建期总连接数压在 Supabase Session Pooler 限额之内。
         experimental: {
           cpus: 3,
@@ -20,17 +19,15 @@ const nextConfig: NextConfig = {
     : {
         cacheComponents: true,
         partialPrefetching: true,
-        // 产出一个自带最小依赖的目录，Docker 镜像里只需要它和 drizzle/ 迁移文件。
         output: "standalone",
       }),
 
-  // Link 的 href 按真实的路由做类型检查，路径写错在编译期就会暴露。
-  // 仅当静态导出中某类公开集合为空、临时移除对应动态详情路由时关闭，避免模板链接阻断下架发布。
+  // 静态导出移除空动态详情路由时关闭 typedRoutes，避免模板链接阻断发布。
   typedRoutes: !(isStaticExport && hasEmptyDynamicRoutes),
 
   poweredByHeader: false,
 
-  // pg 内部按需加载原生模块，交给 Node 自己加载比打包进去更稳。
+  // pg 按需加载可选原生依赖，交由 Node 外部解析。
   serverExternalPackages: ["pg"],
 
   turbopack: {

@@ -41,14 +41,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# 本地嵌入式 Postgres 的数据目录
+# 本地嵌入式 Postgres 与 Wrangler 临时目录
 /.pgdata/
+/.wrangler/
 
-# 设计流程的本地产物。设计说明的配套数据和各页面的方向契约要随代码走，其余（截图、决策页）只在本地。
-.impeccable/*
-!.impeccable/design.json
-!.impeccable/brief-*.md
-!.impeccable/surfaces/
+.impeccable/
 
 # 环境变量样例需要提交
 !.env.example

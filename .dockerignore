@@ -1,17 +1,32 @@
 node_modules
 .next
 out
+.static-stage
 .git
+.github
 .pgdata
+.wrangler
 .impeccable
 .zcode
+.agents
+skills-lock.json
+coverage
+.DS_Store
+*.log
 
-# 密钥绝不进入镜像
 .env
 .env.*
 !.env.example
 
-# 调研草稿和测试不需要参与构建
-content/seed/drafts
+content
+docs
+scripts
 tests
-*.log
+Dockerfile
+docker-compose.yml
+wrangler.jsonc
+mise.toml
+vitest.config.mts
+drizzle.config.ts
+eslint.config.mjs
+*.md

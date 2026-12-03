@@ -4,18 +4,12 @@ import { useId } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** 印章上的日期写法：2026.11。没有日期时写“未标注”。 */
 export function stampLabel(date: Date | null): string {
   return date
     ? `${date.getUTCFullYear()}.${String(date.getUTCMonth() + 1).padStart(2, "0")}`
     : "未标注";
 }
 
-/**
- * 骑缝章：全站的标志性元素。一枚压印的圆章，写明这条内容核实过、何时核实。
- * 它压在条目的角上，一半在框外。外圈文字缓慢转动。章不响应鼠标：它是证据，不是控件。
- * 章上只说“核实”，不说“人工”：条目是对照官网、仓库和文档逐条核对出来的，没有签字人。
- */
 export function VerifyStamp({ date, className }: { date: Date | null; className?: string }) {
   const ringId = useId();
   const label = stampLabel(date);

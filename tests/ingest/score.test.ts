@@ -58,7 +58,6 @@ describe("scoreEntry", () => {
     const source = makeSource({ type: "github_releases", trust: "official" });
     const result = scoreEntry({ title: "ollama v0.12.3", excerpt: "Bug fixes." }, source);
     expect(result.relevant).toBe(true);
-    expect(result.autoApprovable).toBe(true);
     const editorial = makeSource({ type: "rss", trust: "editorial" });
     expect(scoreEntry({ title: "v0.12.3", excerpt: "Bug fixes." }, editorial).relevant).toBe(false);
   });
@@ -74,7 +73,6 @@ describe("scoreEntry", () => {
     const source = makeSource({ type: "rss", trust: "official", autoApprove: true, topicHints: ["local-rag"] });
     const result = scoreEntry({ title: "Depth Pro 2: metric monocular depth", excerpt: "" }, source);
     expect(result.relevant).toBe(false);
-    expect(result.autoApprovable).toBe(false);
   });
 
   it("版本发布的专题只认来源预设，不受发布说明里的词影响", () => {

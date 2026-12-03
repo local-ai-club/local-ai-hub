@@ -10,18 +10,12 @@ import {
   TOOL_SORTS,
 } from "./contracts";
 
-/**
- * 列表页的筛选、排序、分页全部放在 URL 查询参数里：结果页可以分享、可以后退、可以被搜索引擎收录。
- * 这个文件只做"查询参数 ↔ 结构化筛选条件"的转换，不碰数据库，方便单独测试。
- */
-
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const single = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-/** 任何不合法的取值都回落到默认值。访客手里的链接可能是旧的，不该因为参数失效就看到报错页。 */
 const pageField = z.coerce.number().int().min(1).max(200).catch(1);
 
 export const toolFiltersSchema = z.object({
@@ -63,7 +57,6 @@ export const parseSearchFilters = (searchParams: SearchParams): SearchFilters =>
 
 export type Params = Record<string, string | number | undefined>;
 
-/** 把筛选条件变成查询参数，默认值不出现，地址保持干净。 */
 export function toolFiltersToParams(filters: ToolFilters): Params {
   return {
     q: filters.q || undefined,
@@ -88,11 +81,6 @@ export function feedFiltersToParams(filters: FeedFilters): Params {
   };
 }
 
-export function searchFiltersToParams(filters: SearchFilters): Params {
-  return { q: filters.q || undefined, page: filters.page > 1 ? filters.page : undefined };
-}
-
-/** 生成带查询参数的站内地址。值为 undefined 或空串的参数会被省略。 */
 export function buildHref(path: string, params: Params): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -103,7 +91,6 @@ export function buildHref(path: string, params: Params): string {
   return query ? `${path}?${query}` : path;
 }
 
-/** 点一次是选中，再点一次是取消。换任何筛选条件时都回到第一页。 */
 export function toggleParam(params: Params, key: string, value: string): Params {
   const next: Params = { ...params, page: undefined };
   if (params[key] === value) delete next[key];
@@ -111,11 +98,6 @@ export function toggleParam(params: Params, key: string, value: string): Params 
   return next;
 }
 
-export const toolListHref = (params: Params) => buildHref("/directory", params);
-export const feedListHref = (params: Params) => buildHref("/feed", params);
-export const searchHref = (params: Params) => buildHref("/search", params);
-
-/** 超过这个页数才需要省略号，否则全部列出更好点。 */
 const FULL_PAGE_LIMIT = 7;
 
 export function pagination(currentPage: number, totalPages: number): Array<number | "gap"> {

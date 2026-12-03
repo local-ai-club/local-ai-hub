@@ -92,7 +92,6 @@ async function FeedBody({ searchParams }: Pick<Props, "searchParams">) {
       : []),
   ];
 
-  // 只列出至少有一条已发布内容的选项，免得下拉框里一长串选了什么也看不到的东西。
   const topicOptions = Object.entries(facets.topics)
     .map(([slug, count]) => ({ value: slug, label: `${topicNames[slug] ?? slug}（${count}）` }))
     .sort((a, b) => a.label.localeCompare(b.label, "zh-CN"));
@@ -101,6 +100,7 @@ async function FeedBody({ searchParams }: Pick<Props, "searchParams">) {
     <>
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <AutoSubmitForm action="/feed" className="flex flex-wrap items-center gap-3">
+          {filters.sort !== "latest" && <input type="hidden" name="sort" value={filters.sort} />}
           <label className="flex items-center gap-2 text-sm text-ink-2">
             专题
             <span className="w-48">

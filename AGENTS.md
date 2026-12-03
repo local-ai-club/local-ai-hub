@@ -8,24 +8,68 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-
 ---
 
-# AI-Native Team Division (Multica × Orca)
+# Repository Guidelines for Coding Agents
 
-> Read `PRODUCT.md` and `DESIGN.md` (and keep the Next.js rules block above intact) before proposing or implementing changes. This project originated in ZCode; `opencode.json` pins `zhipuai-coding-plan/glm-5.4` for GLM continuity when opened via OpenCode, and legacy ZCode sessions can continue in Orca Terminal (`zcode`).
+> Keep the `<!-- BEGIN:nextjs-agent-rules -->` block above intact. Before proposing or implementing non-trivial changes, read [DESIGN.md](DESIGN.md) and [README.md](README.md).
 
-| Agent | Primary Role | Scope & Boundaries |
+## Project Snapshot
+
+**Local AI Club** is a Chinese-language Local AI vertical site built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Drizzle ORM, Zod, and Vitest.
+
+The repository runs in **two modes** from the same codebase:
+
+1. **Dynamic mode (`npm run dev`, `npm run build` / `standalone`)**: Next.js 16 Cache Components (`cacheComponents: true`), PostgreSQL full-text search, and `/admin` management console.
+2. **Static export mode (`npm run build:static`, `STATIC_EXPORT=1`)**: Exports public HTML + `out/data/*.json` + `feed.xml` / `sitemap.xml` / `robots.txt` / `_headers` for Cloudflare Workers Static Assets (`wrangler.jsonc`), without `/admin` or `/api`.
+
+## Architecture Invariants
+
+### Dynamic Mode (Next.js 16 Cache Components)
+
+- **Keep `next build` database-free**: Every Server Component that reads PostgreSQL must sit inside `<Suspense>` and call `await atRequestTime()` from `src/lib/request-time.ts` (or read `params` / `searchParams`) before querying.
+- **Query through cached entrypoints**: Public data reads go through `"use cache"` functions in `src/modules/content/queries.ts`. Invalidate with `updateTag` in admin Server Actions (`src/app/admin/actions.ts`) and `revalidateTag` in cron ingest (`src/app/api/cron/ingest/route.ts`).
+- **Never call `connection()` in `generateMetadata`**: Root/page metadata shells are prerendered; database-dependent metadata or runtime-only values belong in the page body or route-specific `generateMetadata` with cached queries.
+- **Guard client-only values in layouts**: Do not read `usePathname()` or resolved theme before mount in layout components; use `useMounted()` from `src/lib/mounted.ts`.
+- **Auth on every admin entrypoint**: Next.js App Router layouts do not re-run on soft navigation and do not protect Server Actions. Every admin page and exported mutating Server Action must call `requireAdmin()` first.
+
+### Static Export Mode (`STATIC_EXPORT=1`)
+
+- **Maintain parity between dynamic and static public views**: Changes to filtering, sorting, pagination, facets, or search on `/directory`, `/feed`, or `/search` must update both server pages and client static views (`src/components/site/static-directory-view.tsx`, `static-feed-view.tsx`, `static-search-view.tsx`, `src/modules/static/client-query.ts`, `export-data.ts`).
+- **Keep `stripUseCacheDirectives` in sync**: `scripts/build-static.ts` copies the repo to `.static-stage/` and regex-strips `next/cache` imports, `"use cache";`, `cacheLife(...)`, and `cacheTag(...)` from `src/modules/content/queries.ts`. If you change how caching directives are written in `queries.ts`, update `scripts/build-static.ts` accordingly.
+- **Respect Supabase connection & session-lock limits**: `src/db/client.ts` defaults to `max: 5` (dynamic) / `max: 1` (`STATIC_EXPORT=1`, paired with `experimental.cpus: 3` and `staticGenerationMaxConcurrency: 2` in `next.config.ts`) plus `connectionTimeoutMillis`, `statement_timeout`, `lock_timeout`, and `idle_in_transaction_session_timeout` — avoid overriding `DB_POOL_MAX` upward during static builds to stay within Supabase free-tier Session Pooler limits (15 connections). Always use the IPv4 Session Pooler (`5432`), never the `6543` Transaction Pooler, because `src/db/migrate.ts` and `src/modules/ingest/lock.ts` rely on Postgres session-level advisory locks.
+- **Keep `useSearchParams()` isolated**: In static client views, read query params via `src/components/ui/search-params-sync.tsx` (wrapped in its own `<Suspense fallback={null}>`) so the prerendered HTML preserves default content instead of falling back to a skeleton.
+
+## Single Sources of Truth
+
+| Concern | Authoritative File(s) | Follow-up After Editing |
 |---|---|---|
-| **Codex (`gpt-6.2-sol`)** | Primary Coding Assistant | Core Next.js/Drizzle/PostgreSQL features, complex bugs, cross-module refactors, final integration. |
-| **Claude (`claude-opus-5-5`)** | Architect & Independent Reviewer | Upfront spec & `Non-Goals` (`needs-spec`), mandatory cross-model review in `in_review`, key UX polish. |
-| **Gemini (`gemini-4-neon-high` / Antigravity)** | Design & UX Verifier | Upfront 5-minute visual alignment against `DESIGN.md` (`needs-design`), user-perspective web/mobile acceptance with screenshots & repro steps via Orca Browser, long-context content/tech research. |
-| **Kimi (`kimi-code/k3.1-pro`)** | Product & Knowledge | Organize ideas/feedback into 1-page specs with AC, split sub-issues, maintain docs/Release Notes/Skills. |
-| **GLM (`glm-5.4` / OpenCode & ZCode)** | Parallel Builder & Legacy Continuity | Scoped subtasks (`parallel-safe`), ZCode session continuity (`zcode` or `opencode` with `glm-5.4`), and Multica Autopilot triage. |
+| Site name & public URL | `src/lib/site.ts` | Rebuild static/standalone bundle if `SITE_URL` changes |
+| Database schema | `src/db/schema.ts` | Run `npm run db:generate` and verify migration |
+| Content contracts & schemas | `src/modules/content/contracts.ts`, `schemas.ts`, `seed-schema.ts` | Keep seed files and admin forms aligned |
+| Seed content | `content/seed/tools/*.json`, `topics/*.md`, `sources.json` | Run `npm run db:seed -- --update` (overwrites seeded DB rows) |
+| Unlisted / archived tool labels | `src/modules/content/unlisted-names.ts` | Used when rendering `[[tool:slug]]` for tools not in directory |
+| Ingest relevance lexicon | `src/modules/ingest/lexicon.ts` | Run `npm run test` |
+| Design tokens & rules | `src/app/globals.css`, `DESIGN.md` | Keep tokens and component styles aligned |
+| Deployment & toolchain | `wrangler.jsonc`, `mise.toml`, `.github/workflows/` | Keep CI workflows consistent with `wrangler.jsonc` |
 
-## Hard Operating Rules
+## UI & Code Conventions
 
-1. **Cross-Model Review**: All code written by Codex, GLM, or Kimi must be reviewed by **Claude** before human merge.
-2. **Two-Attempt Stop-Loss**: If GLM or Kimi fails the same build/test error twice, STOP, label `escalated`, post logs, and hand off to `@Codex`. If Codex is returned by Claude twice or hits architectural ambiguity, pause and align with `@Claude`.
-3. **Single Ownership (Orca vs. Multica)**: Issues labeled `in-orca` are owned exclusively by Orca until work is summarized back; Multica async builders must not touch them (note: this workspace is currently `in_place`, not a git worktree).
-4. **Evidence Before Review**: Run actual Next.js build/lint/test commands before moving an issue to `in_review`.
+- **Follow `DESIGN.md` rules strictly**:
+  - Square corners everywhere (`0` radius); only `VerifyStamp`, 7px active filter dot, and 44px `ThemeToggle` hit target are circular.
+  - Zero box shadows, zero italics (`em`/`i` are upright), single accent family (`seal`).
+  - Never hardcode `#000`, `#fff`, or theme-specific literal colors in components; use CSS variables defined in `src/app/globals.css`.
+  - Keep public copy strictly to “核实” + date; never claim “人工签审” / “审核人”.
+- **Keep comments minimal and high-signal**: Write self-explanatory code. Do not add comments that restate code, file banners, section dividers, or narration. Keep comments only for non-obvious framework, platform, security, or browser constraints that code alone cannot express.
+- **Keep files focused**: Split large modules rather than letting individual source files grow past ~500 lines.
+- **Database schema defaults**: New tables in `src/db/schema.ts` must enable `.enableRLS()`, use `bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey()`, add `CHECK` constraints for enum-like `text` columns, and revoke `anon`/`authenticated` table & sequence privileges in the migration SQL (see `drizzle/0001_harden_rls_constraints_and_indexes.sql`). Existing tables retain `serial` PKs for compatibility.
+
+## Verification & Safety Boundaries
+
+Run checks matching the scope of your changes before finishing:
+
+- **Every code change**: `npm run typecheck`, `npm run lint`, `npm run test`.
+- **Route, layout, cache, or Next.js config changes**: also run `npm run build` (requires no database).
+- **Static export, client static views, or Cloudflare config changes**: run `npm run build:static` when a local Postgres/Supabase database is available, or report clearly if skipped.
+
+Never perform irreversible or external operations without explicit user confirmation: production `wrangler deploy`, mutating or resetting a remote production database, force-pushing shared branches, or modifying live secrets.

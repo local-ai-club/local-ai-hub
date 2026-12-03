@@ -5,7 +5,6 @@ import type { AdapterContext } from "./rss";
 const DAY_MS = 86_400_000;
 const MAX_RESULTS = 30;
 
-/** arXiv 的检索接口返回的就是一份 Atom 订阅，所以复用订阅解析。 */
 export async function arxivAdapter(source: SourceRow, context: AdapterContext): Promise<RawEntry[]> {
   if (!source.query) throw new Error("来源缺少检索词");
   const params = new URLSearchParams({
@@ -15,7 +14,7 @@ export async function arxivAdapter(source: SourceRow, context: AdapterContext): 
     max_results: String(MAX_RESULTS),
   });
   const feed = await fetchFeed(`https://export.arxiv.org/api/query?${params.toString()}`, {
-    // arXiv 建议调用方放慢节奏，偶发响应慢。
+    // arXiv API 偶发响应较慢，单独放宽超时。
     timeoutMs: 30_000,
   });
   const cutoff = context.now.getTime() - context.lookbackDays * DAY_MS;
@@ -25,7 +24,6 @@ export async function arxivAdapter(source: SourceRow, context: AdapterContext): 
     .filter((entry) => !entry.publishedAt || entry.publishedAt.getTime() >= cutoff)
     .map((entry) => ({
       externalId: entry.externalId || entry.url,
-      // arXiv 的标题和摘要里有换行与多余空格，压成一行。
       title: entry.title.replace(/\s+/g, " ").trim(),
       url: entry.url,
       publishedAt: entry.publishedAt,

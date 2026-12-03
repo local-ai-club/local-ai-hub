@@ -1,6 +1,5 @@
 import type { ActionState } from "@/modules/admin/schemas";
 
-/** 操作之后的反馈：失败说明是哪里出了问题，成功显示一句话。 */
 export function FormStatus({ state, className }: { state: ActionState | null; className?: string }) {
   if (!state || !state.error && !state.message) return null;
   if (!state.ok) {
@@ -23,7 +22,6 @@ export function FormStatus({ state, className }: { state: ActionState | null; cl
   );
 }
 
-/** 某个字段的第一条错误，贴在输入框下面。 */
 export function errorFor(state: ActionState | null, key: string): string | undefined {
   return state?.fieldErrors?.[key]?.[0];
 }

@@ -28,10 +28,6 @@ export function readDeployConfig(env: Record<string, string | undefined> = proce
   };
 }
 
-/**
- * 触发 GitHub Actions 的 workflow_dispatch，将 Supabase 中的最新公开内容重新静态构建并部署到 Cloudflare Workers Static Assets。
- * 生产发布工作流仅允许在 main 分支执行，因此这里也显式拒绝非 main 的 ref 配置。
- */
 export async function triggerStaticDeploy(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,

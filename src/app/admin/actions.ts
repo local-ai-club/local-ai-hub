@@ -5,7 +5,7 @@ import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { feedItems, getDatabase, sources, tools, topics } from "@/db";
+import { feedItems, getDatabase, isUniqueViolation, sources, tools, topics } from "@/db";
 import { verifyAdminCredentials } from "@/modules/admin-auth/admins";
 import { isLocked, recordFailure, resetFailures } from "@/modules/admin-auth/rate-limit";
 import { createAdminSession, destroyAdminSession, requireAdmin } from "@/modules/admin-auth/session";
@@ -32,17 +32,9 @@ import { CONTENT_TAG, FEED_TAG } from "@/modules/content/queries";
 import { canonicalizeUrl } from "@/modules/ingest/normalize";
 import { runIngest } from "@/modules/ingest/run";
 import { asRoute } from "@/lib/routes";
-import { acquireIngestLock, releaseIngestLock } from "@/modules/ingest/lock";
+import { withIngestLock } from "@/modules/ingest/lock";
 
-/**
- * 后台的全部写操作。
- * 每个操作第一件事都是 requireAdmin()：Server Action 可以被任何人直接 POST 调用，
- * 不能指望"只有登录后才看得到按钮"。
- *
- * 改动公开内容后调用 updateTag 让缓存失效，访客看到的就是新内容。
- */
-
-const POSTGRES_UNIQUE_VIOLATION = "23505";
+// Server Action 为公开 POST 端点，每个写操作入口都必须先调用 requireAdmin()。
 const MAX_BULK_IDS = 200;
 
 const isSafeNextPath = (value: FormDataEntryValue | null): value is string =>
@@ -53,8 +45,6 @@ async function clientIp(): Promise<string> {
   const forwarded = store.get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || store.get("x-real-ip") || "local";
 }
-
-/* ---------- 登录 ---------- */
 
 export async function loginAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = loginSchema.safeParse({
@@ -83,8 +73,6 @@ export async function logoutAction(): Promise<void> {
   redirect("/admin/login");
 }
 
-/* ---------- 动态条目 ---------- */
-
 async function applyFeedItemStatus(ids: number[], status: FeedItemStatus): Promise<void> {
   const now = new Date();
   await getDatabase()
@@ -102,11 +90,6 @@ async function applyFeedItemStatus(ids: number[], status: FeedItemStatus): Promi
 const isFeedItemStatus = (value: string): value is FeedItemStatus =>
   (FEED_ITEM_STATUSES as readonly string[]).includes(value);
 
-/**
- * 待审池和审核详情页共用的审核动作。同一个表单里的按钮用"名字表示动作、值表示条目"来区分：
- *   <button name="approve" value={id}>通过</button>             处理单条
- *   <button name="bulk" value="approved">批量通过</button>       处理所有勾选的 name="ids"
- */
 export async function queueAction(formData: FormData): Promise<void> {
   await requireAdmin();
 
@@ -173,7 +156,7 @@ export async function updateFeedItem(id: number, _previous: ActionState, formDat
       })
       .where(eq(feedItems.id, id));
   } catch (error) {
-    if ((error as { code?: string }).code === POSTGRES_UNIQUE_VIOLATION) {
+    if (isUniqueViolation(error)) {
       return failureState("已经有另一条内容指向这个地址。", { url: ["换一个地址，或者删掉那条重复的内容"] });
     }
     throw error;
@@ -189,8 +172,6 @@ export async function deleteFeedItem(id: number): Promise<void> {
   updateTag(FEED_TAG);
 }
 
-/* ---------- 目录条目 ---------- */
-
 export async function createTool(_previous: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const parsed = toolInputSchema.safeParse(toolInputFromForm(formData));
@@ -200,13 +181,22 @@ export async function createTool(_previous: ActionState, formData: FormData): Pr
   const taken = await db.select({ id: tools.id }).from(tools).where(eq(tools.slug, parsed.data.slug)).limit(1);
   if (taken.length > 0) return failureState("保存失败", { slug: ["这个 slug 已经被另一个条目占用了"] });
 
-  const [created] = await db
-    .insert(tools)
-    .values(toolContentValues({ ...parsed.data, verifiedAt: new Date() }))
-    .returning({ id: tools.id });
+  let createdId: number | undefined;
+  try {
+    const [created] = await db
+      .insert(tools)
+      .values(toolContentValues({ ...parsed.data, verifiedAt: new Date() }))
+      .returning({ id: tools.id });
+    createdId = created?.id;
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return failureState("保存失败", { slug: ["这个 slug 已经被另一个条目占用了"] });
+    }
+    throw error;
+  }
 
   updateTag(CONTENT_TAG);
-  redirect(asRoute(`/admin/tools/${created?.id ?? ""}`));
+  redirect(asRoute(`/admin/tools/${createdId ?? ""}`));
 }
 
 export async function updateTool(id: number, _previous: ActionState, formData: FormData): Promise<ActionState> {
@@ -224,10 +214,17 @@ export async function updateTool(id: number, _previous: ActionState, formData: F
     return failureState("保存失败", { slug: ["这个 slug 已经被另一个条目占用了"] });
   }
 
-  await db
-    .update(tools)
-    .set(toolContentValues({ ...parsed.data, verifiedAt: new Date() }))
-    .where(eq(tools.id, id));
+  try {
+    await db
+      .update(tools)
+      .set(toolContentValues({ ...parsed.data, verifiedAt: new Date() }))
+      .where(eq(tools.id, id));
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return failureState("保存失败", { slug: ["这个 slug 已经被另一个条目占用了"] });
+    }
+    throw error;
+  }
 
   updateTag(CONTENT_TAG);
   return savedState;
@@ -246,8 +243,6 @@ export async function deleteTool(id: number): Promise<void> {
   redirect("/admin/tools");
 }
 
-/* ---------- 技术方案专题 ---------- */
-
 export async function createTopic(_previous: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const parsed = topicInputSchema.safeParse(topicInputFromForm(formData));
@@ -257,15 +252,23 @@ export async function createTopic(_previous: ActionState, formData: FormData): P
   const taken = await db.select({ id: topics.id }).from(topics).where(eq(topics.slug, parsed.data.slug)).limit(1);
   if (taken.length > 0) return failureState("保存失败", { slug: ["这个 slug 已经被另一篇专题占用了"] });
 
-  // 新专题排在最后，不打乱已有的建议阅读顺序。
   const [last] = await db.select({ order: max(topics.sortOrder) }).from(topics);
-  const [created] = await db
-    .insert(topics)
-    .values(topicContentValues({ ...parsed.data, sortOrder: (last?.order ?? 0) + 1 }))
-    .returning({ id: topics.id });
+  let createdId: number | undefined;
+  try {
+    const [created] = await db
+      .insert(topics)
+      .values(topicContentValues({ ...parsed.data, sortOrder: (last?.order ?? 0) + 1 }))
+      .returning({ id: topics.id });
+    createdId = created?.id;
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return failureState("保存失败", { slug: ["这个 slug 已经被另一篇专题占用了"] });
+    }
+    throw error;
+  }
 
   updateTag(CONTENT_TAG);
-  redirect(asRoute(`/admin/topics/${created?.id ?? ""}`));
+  redirect(asRoute(`/admin/topics/${createdId ?? ""}`));
 }
 
 export async function updateTopic(id: number, _previous: ActionState, formData: FormData): Promise<ActionState> {
@@ -279,7 +282,14 @@ export async function updateTopic(id: number, _previous: ActionState, formData: 
     return failureState("保存失败", { slug: ["这个 slug 已经被另一篇专题占用了"] });
   }
 
-  await db.update(topics).set(topicContentValues(parsed.data)).where(eq(topics.id, id));
+  try {
+    await db.update(topics).set(topicContentValues(parsed.data)).where(eq(topics.id, id));
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return failureState("保存失败", { slug: ["这个 slug 已经被另一篇专题占用了"] });
+    }
+    throw error;
+  }
 
   updateTag(CONTENT_TAG);
   return savedState;
@@ -297,8 +307,6 @@ export async function deleteTopic(id: number): Promise<void> {
   updateTag(CONTENT_TAG);
   redirect("/admin/topics");
 }
-
-/* ---------- 抓取来源 ---------- */
 
 export async function createSource(_previous: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
@@ -355,13 +363,11 @@ export async function setSourceEnabled(id: number, enabled: boolean): Promise<vo
   await getDatabase().update(sources).set({ enabled, updatedAt: new Date() }).where(eq(sources.id, id));
 }
 
-/** 自动通过的开关。只对"命中关键词"或"官方稳定版本发布"的内容生效。 */
 export async function setSourceAutoApprove(id: number, autoApprove: boolean): Promise<void> {
   await requireAdmin();
   await getDatabase().update(sources).set({ autoApprove, updatedAt: new Date() }).where(eq(sources.id, id));
 }
 
-/** 删除来源会连同它抓来的所有动态一起删掉（数据库层面是级联删除）。界面上要先确认。 */
 export async function deleteSource(id: number): Promise<void> {
   await requireAdmin();
   await getDatabase().delete(sources).where(eq(sources.id, id));
@@ -369,33 +375,28 @@ export async function deleteSource(id: number): Promise<void> {
   redirect("/admin/sources");
 }
 
-/* ---------- 手动抓取 ---------- */
-
 export async function runIngestAction(): Promise<ActionState> {
   await requireAdmin();
-  if (!acquireIngestLock()) return failureState("已有一轮抓取正在运行，请等它结束后再刷新。");
-
-  try {
-    const summary = await runIngest(getDatabase(), {
+  const locked = await withIngestLock(() =>
+    runIngest(getDatabase(), {
       trigger: "manual",
       githubToken: process.env.GITHUB_TOKEN ?? null,
-    });
-    if (summary.inserted > 0 || summary.starsRefreshed > 0) {
-      updateTag(FEED_TAG);
-      updateTag(CONTENT_TAG);
-    }
-    const trouble = summary.errors.length > 0 ? ` 有 ${summary.errors.length} 个来源出错，详见"抓取记录"。` : "";
-    return {
-      ok: true,
-      error: null,
-      message: `取回 ${summary.fetched} 条，新写入 ${summary.inserted} 条：待审 ${summary.pending}，自动通过 ${summary.autoApproved}，判为不相关 ${summary.rejected}。${trouble}`,
-    };
-  } finally {
-    releaseIngestLock();
-  }
-}
+    }),
+  );
+  if (!locked.acquired) return failureState("已有一轮抓取正在运行，请等它结束后再刷新。");
 
-/* ---------- 触发线上静态发布 ---------- */
+  const summary = locked.value;
+  if (summary.inserted > 0 || summary.starsRefreshed > 0) {
+    updateTag(FEED_TAG);
+    updateTag(CONTENT_TAG);
+  }
+  const trouble = summary.errors.length > 0 ? ` 有 ${summary.errors.length} 个来源出错，详见"抓取记录"。` : "";
+  return {
+    ok: true,
+    error: null,
+    message: `取回 ${summary.fetched} 条，新写入 ${summary.inserted} 条：待审 ${summary.pending}，自动通过 ${summary.autoApproved}，判为不相关 ${summary.rejected}。${trouble}`,
+  };
+}
 
 export async function triggerStaticDeployAction(): Promise<ActionState> {
   await requireAdmin();

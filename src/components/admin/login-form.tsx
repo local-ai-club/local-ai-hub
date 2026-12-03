@@ -9,7 +9,6 @@ import type { ActionState } from "@/modules/admin/schemas";
 
 const INITIAL: ActionState = { ok: true, error: null, fieldErrors: {} };
 
-/** 登录表单。是否已经登录由页面在服务端判断，这里只负责收集邮箱和密码。 */
 export function LoginForm({ next }: { next: string }) {
   const [state, action] = useActionState(loginAction, INITIAL);
 

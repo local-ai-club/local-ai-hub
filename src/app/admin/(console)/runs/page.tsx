@@ -26,6 +26,12 @@ function cell(value: number | undefined): string {
   return value === undefined ? "—" : String(value);
 }
 
+function runStatusBadge(status: string): { tone: "seal" | "amber" | "red"; label: string } {
+  if (status === "ok") return { tone: "seal", label: "完成" };
+  if (status === "running") return { tone: "amber", label: "进行中" };
+  return { tone: "red", label: "失败" };
+}
+
 async function RunsBody() {
   await requireAdmin();
   const runs = await listIngestRuns(40);
@@ -59,6 +65,7 @@ async function RunsBody() {
           <tbody>
             {runs.map((run) => {
               const stats = (run.stats ?? {}) as RunStats;
+              const badge = runStatusBadge(run.status);
               const seconds =
                 run.finishedAt ? ((run.finishedAt.getTime() - run.startedAt.getTime()) / 1000).toFixed(1) : "—";
               return (
@@ -69,7 +76,7 @@ async function RunsBody() {
                   </td>
                   <td className="whitespace-nowrap">{run.trigger === "cron" ? "定时" : "手动"}</td>
                   <td>
-                    <Tag tone={run.status === "ok" ? "seal" : "red"}>{run.status === "ok" ? "完成" : "失败"}</Tag>
+                    <Tag tone={badge.tone}>{badge.label}</Tag>
                   </td>
                   <td className="font-mono text-[13px] tabular-nums">
                     {cell(stats.sourcesOk)}/{cell(stats.sourceCount)}

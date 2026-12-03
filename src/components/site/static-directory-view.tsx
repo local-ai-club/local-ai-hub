@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActiveFilters, FilterPanel, SortLinks, directoryFilterGroups } from "@/components/site/filters";
 import { FilterLayout } from "@/components/site/filter-layout";
 import { ToolRow } from "@/components/site/tool-row";
+import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchForm } from "@/components/ui/search-form";
 import { SearchParamsSync } from "@/components/ui/search-params-sync";
@@ -101,7 +102,6 @@ export function StaticDirectoryView({
   const facets = payload?.facets ?? initialFacets;
   const topicList = payload?.topics ?? initialTopics;
 
-  // 默认首屏直接使用预渲染数据，不因拉取索引而重算，也避免索引失败覆盖已有首屏。
   const { items, total }: { items: ToolListItem[]; total: number } = useMemo(() => {
     if (isDefaultView) {
       return { items: initialItems.map(toToolListItem), total: initialTotal };
@@ -132,7 +132,7 @@ export function StaticDirectoryView({
       case "hardware":
         return HARDWARE_LABELS[value as keyof typeof HARDWARE_LABELS] ?? value;
       case "open":
-        return "只看开源";
+        return value === "false" ? "只看闭源" : "只看开源";
       case "topic":
         return topicList.find((topic) => topic.slug === value)?.name ?? value;
     }
@@ -196,13 +196,9 @@ export function StaticDirectoryView({
           activeLoadError ? (
             <div className="border-b border-rule py-8">
               <p className="text-sm text-red">{activeLoadError}</p>
-              <button
-                type="button"
-                onClick={retryLoad}
-                className="mt-3 border border-ink px-3 py-1 text-xs font-mono text-ink hover:bg-ink hover:text-paper"
-              >
+              <Button size="sm" onClick={retryLoad} className="mt-3">
                 重试加载索引
-              </button>
+              </Button>
             </div>
           ) : isLoadingFiltered ? (
             <p className="border-b border-rule py-8 text-sm text-ink-3">正在筛选目录条目…</p>

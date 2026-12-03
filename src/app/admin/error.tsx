@@ -2,7 +2,6 @@
 
 import { ErrorContent } from "@/components/site/error-content";
 
-/** 后台里某一页渲染出错。 */
 export default function AdminError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <div className="page-container">

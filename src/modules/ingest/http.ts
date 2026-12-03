@@ -1,9 +1,7 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://localhost";
+import { SITE_URL } from "@/lib/site";
 
-/**
- * 带 Mozilla 的原因是不少站点只认浏览器 UA，其余部分如实说明自己是谁、来自哪个站。
- */
-export const USER_AGENT = `Mozilla/5.0 (compatible; LocalAIHub/0.1; +${SITE_URL})`;
+// 保留 Mozilla/5.0 前缀，避免被拦截非浏览器 UA 的 WAF 拒绝。
+export const USER_AGENT = `Mozilla/5.0 (compatible; LocalAIClub/0.1; +${SITE_URL})`;
 
 const DEFAULT_ACCEPT =
   "application/rss+xml, application/atom+xml, application/xml;q=0.9, application/json;q=0.8, text/html;q=0.7, */*;q=0.5";

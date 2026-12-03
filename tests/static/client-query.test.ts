@@ -128,8 +128,8 @@ describe("client-query", () => {
   it("scoreStaticRecord 对标题命中记双倍分且支持前缀匹配", () => {
     const titleHit = scoreStaticRecord(SAMPLE_TOOLS[1]!, ["量化"]);
     const bodyHit = scoreStaticRecord(SAMPLE_TOOLS[2]!, ["量化"]);
-    expect(titleHit).toBe(3); // title(2) + any(1)
-    expect(bodyHit).toBe(1); // body only
+    expect(titleHit).toBe(3);
+    expect(bodyHit).toBe(1);
     expect(scoreStaticRecord(SAMPLE_TOOLS[0]!, ["oll"])).toBe(3);
   });
 
@@ -200,11 +200,11 @@ describe("static SEO & headers renderers", () => {
   it("生成合法的 feed.xml、sitemap.xml、robots.txt 与 Cloudflare _headers", () => {
     const rss = renderStaticFeedXml(
       [...SAMPLE_FEED, { ...SAMPLE_FEED[0]!, id: 3, url: "https://example.com/no-date", publishedAt: null }],
-      "https://localai.club",
+      "https://local-ai.guoxudong.io",
     );
     expect(rss).toContain("<rss version=\"2.0\"");
     expect(rss).toContain("Ollama 发布 v0.40.20");
-    expect(rss).toContain("https://localai.club/feed.xml");
+    expect(rss).toContain("https://local-ai.guoxudong.io/feed.xml");
     expect(rss).not.toContain("<pubDate></pubDate>");
 
     const sitemap = renderStaticSitemapXml(
@@ -212,16 +212,16 @@ describe("static SEO & headers renderers", () => {
         tools: [{ slug: "ollama", updatedAt: new Date("2026-11-01T00:00:00.000Z") }],
         topics: [{ slug: "quantization-formats", updatedAt: new Date("2026-11-10T00:00:00.000Z") }],
       },
-      "https://localai.club",
+      "https://local-ai.guoxudong.io",
     );
-    expect(sitemap).toContain("https://localai.club/tools/ollama");
-    expect(sitemap).toContain("https://localai.club/topics/quantization-formats");
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/tools/ollama");
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/topics/quantization-formats");
 
-    const robots = renderStaticRobotsTxt("https://localai.club");
+    const robots = renderStaticRobotsTxt("https://local-ai.guoxudong.io");
     expect(robots).toContain("Disallow: /admin");
-    expect(robots).toContain("Sitemap: https://localai.club/sitemap.xml");
+    expect(robots).toContain("Sitemap: https://local-ai.guoxudong.io/sitemap.xml");
 
-    const previewRobots = renderStaticRobotsTxt("https://localai.club", true);
+    const previewRobots = renderStaticRobotsTxt("https://local-ai.guoxudong.io", true);
     expect(previewRobots).toContain("Disallow: /");
     expect(previewRobots).not.toContain("Sitemap:");
 

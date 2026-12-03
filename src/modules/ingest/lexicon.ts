@@ -1,14 +1,6 @@
 import type { TopicSlug } from "@/modules/content/contracts";
 
-/**
- * 关键词词典。抓取时据此判断一条内容是否和本地 AI 有关，以及它属于哪些专题。
- * 想调整"什么内容该进待审池"，只需要改这个文件。
- *
- * 匹配不区分大小写，对"标题 + 摘要"做子串匹配。
- * 以 ~ 开头的词要求整词匹配，用于 rag、gpu、lora 这类容易被别的单词包含的短词。
- *
- * topic 为 null 的规则只用来判断相关性，不归到任何专题。
- */
+// ~ 前缀在 score.ts 中强制整词匹配；topic 为 null 仅计相关性，不归入专题。
 export interface LexiconRule {
   topic: TopicSlug | null;
   weight: 1 | 2;
@@ -265,10 +257,8 @@ export const LEXICON: LexiconRule[] = [
   },
 ];
 
-/** 某个专题累计命中多少权重才归到这个专题。 */
 export const TOPIC_ASSIGN_THRESHOLD = 2;
 
-/** 来源自带的信任加成。查询类来源的检索词本身就是人工挑过的，所以给得高。 */
 export function sourceBonus(source: { type: string; trust: string }): number {
   if (source.type === "hn_query" || source.type === "arxiv_query") return 3;
   if (source.trust === "official") return 3;
