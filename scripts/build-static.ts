@@ -1,0 +1,193 @@
+import "./load-env";
+
+import { spawn } from "node:child_process";
+import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import { closeDatabase, getDatabase } from "../src/db";
+import { SITE_URL } from "../src/lib/site";
+import { exportStaticArtifacts } from "../src/modules/static/export-data";
+
+const ROOT = process.cwd();
+const STAGE_DIR = path.join(ROOT, ".static-stage");
+const OUT_DIR = path.join(ROOT, "out");
+
+/** 静态导出不包含后台、动态接口、代理和请求时生成的 XML/TXT 路由。 */
+const EXCLUDED_STAGE_PATHS = [
+  "src/app/admin",
+  "src/app/api",
+  "src/app/feed.xml",
+  "src/app/sitemap.ts",
+  "src/app/robots.ts",
+  "src/proxy.ts",
+  "src/instrumentation.ts",
+  "src/instrumentation-node.ts",
+  "src/components/admin",
+  "src/modules/admin",
+  "src/modules/admin-auth",
+];
+
+const ROOT_FILES_TO_COPY = ["package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs"];
+
+async function exists(target: string): Promise<boolean> {
+  try {
+    await stat(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 静态导出会关闭 cacheComponents，因此临时舞台里的 queries.ts 需要去掉 "use cache" 与缓存标签调用。
+ * 主仓库的 queries.ts 保持原样不变，继续支持本地动态与 standalone 部署。
+ */
+async function stripUseCacheDirectives(stageDir: string): Promise<void> {
+  const queriesPath = path.join(stageDir, "src/modules/content/queries.ts");
+  const source = await readFile(queriesPath, "utf8");
+  const transformed = source
+    .replace(/^import\s+\{[^}]*\}\s+from\s+"next\/cache";\r?\n/m, "")
+    .replace(/^\s*"use cache";\r?\n/gm, "")
+    .replace(/^\s*cacheLife\([^)]*\);\r?\n/gm, "")
+    .replace(/^\s*cacheTag\([^)]*\);\r?\n/gm, "");
+  await writeFile(queriesPath, transformed, "utf8");
+}
+
+/**
+ * 按公开集合处理动态详情路由：
+ * - 非空时注入 generateStaticParams + dynamicParams = false；
+ * - 为空时从静态舞台移除该动态路由目录，避免 Next.js output: "export" 因空数组直接抛错，确保下架最后一条记录仍可发布。
+ */
+async function configureDynamicDetailRoute(
+  stageDir: string,
+  routeDirRel: string,
+  slugs: string[],
+): Promise<boolean> {
+  if (slugs.length === 0) {
+    await rm(path.join(stageDir, routeDirRel), { recursive: true, force: true });
+    return true;
+  }
+  const filePath = path.join(stageDir, routeDirRel, "page.tsx");
+  const source = await readFile(filePath, "utf8");
+  const serialized = JSON.stringify(slugs.map((slug) => ({ slug })));
+  const injection = [
+    "",
+    "export const dynamicParams = false;",
+    `export async function generateStaticParams() { return ${serialized}; }`,
+    "",
+  ].join("\n");
+  await writeFile(filePath, `${source}${injection}`, "utf8");
+  return false;
+}
+
+function runCommand(cmd: string, args: string[], cwd: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { cwd, stdio: "inherit" });
+    child.on("error", reject);
+    child.on("exit", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`命令 ${cmd} ${args.join(" ")} 失败，退出码 ${code ?? "unknown"}`));
+    });
+  });
+}
+
+/**
+ * 在舞台目录内生成独立的 node_modules（避免 Turbopack 拒绝跨 root 软链）：
+ * - macOS (APFS)：cp -Rc 写时复制克隆，几百毫秒且几乎零额外占用
+ * - Linux (CI)：cp -al 硬链接克隆，几百毫秒且零额外占用
+ */
+async function cloneNodeModules(stageDir: string): Promise<void> {
+  const src = path.join(ROOT, "node_modules");
+  const dest = path.join(stageDir, "node_modules");
+  if (process.platform === "darwin") {
+    await runCommand("cp", ["-Rc", src, dest], ROOT);
+    return;
+  }
+  if (process.platform === "linux") {
+    await runCommand("cp", ["-al", src, dest], ROOT);
+    return;
+  }
+  await cp(src, dest, { recursive: true });
+}
+
+function runNextBuild(stageDir: string, hasEmptyDynamicRoutes: boolean): Promise<void> {
+  const nextBin = path.join(stageDir, "node_modules/next/dist/bin/next");
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [nextBin, "build"], {
+      cwd: stageDir,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        STATIC_EXPORT: "1",
+        NEXT_PUBLIC_STATIC_EXPORT: "1",
+        ...(hasEmptyDynamicRoutes ? { STATIC_EMPTY_DYNAMIC_ROUTES: "1" } : {}),
+      },
+    });
+    child.on("error", reject);
+    child.on("exit", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`静态构建失败，退出码 ${code ?? "unknown"}`));
+    });
+  });
+}
+
+async function prepareStageDir(): Promise<void> {
+  await rm(STAGE_DIR, { recursive: true, force: true });
+  await mkdir(STAGE_DIR, { recursive: true });
+
+  await cp(path.join(ROOT, "src"), path.join(STAGE_DIR, "src"), { recursive: true });
+  if (await exists(path.join(ROOT, "public"))) {
+    await cp(path.join(ROOT, "public"), path.join(STAGE_DIR, "public"), { recursive: true });
+  }
+  for (const file of ROOT_FILES_TO_COPY) {
+    const srcPath = path.join(ROOT, file);
+    if (await exists(srcPath)) {
+      await cp(srcPath, path.join(STAGE_DIR, file));
+    }
+  }
+  await cloneNodeModules(STAGE_DIR);
+
+  await Promise.all(
+    EXCLUDED_STAGE_PATHS.map((rel) => rm(path.join(STAGE_DIR, rel), { recursive: true, force: true })),
+  );
+
+  await stripUseCacheDirectives(STAGE_DIR);
+}
+
+async function main() {
+  const startedAt = Date.now();
+  const db = getDatabase();
+
+  try {
+    await prepareStageDir();
+    const { meta, toolSlugs, topicSlugs } = await exportStaticArtifacts(db, path.join(STAGE_DIR, "public"), SITE_URL);
+    await closeDatabase();
+
+    const toolsEmpty = await configureDynamicDetailRoute(STAGE_DIR, "src/app/(site)/tools/[slug]", toolSlugs);
+    const topicsEmpty = await configureDynamicDetailRoute(STAGE_DIR, "src/app/(site)/topics/[slug]", topicSlugs);
+
+    await runNextBuild(STAGE_DIR, toolsEmpty || topicsEmpty);
+
+    await rm(OUT_DIR, { recursive: true, force: true });
+    await cp(path.join(STAGE_DIR, "out"), OUT_DIR, { recursive: true });
+
+    const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+    console.log(
+      [
+        `静态导出完成，用时 ${seconds}s → out/`,
+        `公开内容：${meta.counts.tools} 个工具、${meta.counts.topics} 篇专题、${meta.counts.feedItems} 条动态`,
+        `公开指纹：${meta.contentHash}`,
+      ].join("\n"),
+    );
+  } finally {
+    await closeDatabase();
+    if (process.env.KEEP_STATIC_STAGE !== "1") {
+      await rm(STAGE_DIR, { recursive: true, force: true });
+    }
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

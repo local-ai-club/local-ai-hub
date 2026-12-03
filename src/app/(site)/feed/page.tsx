@@ -5,14 +5,17 @@ import type { Metadata } from "next";
 
 import { FeedRow } from "@/components/site/feed-row";
 import { ActiveFilters, SortLinks } from "@/components/site/filters";
+import { StaticFeedView } from "@/components/site/static-feed-view";
 import { AutoSubmitForm } from "@/components/ui/auto-submit-form";
 import { Pagination } from "@/components/ui/pagination";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Select } from "@/components/ui/forms";
+import { IS_STATIC_EXPORT } from "@/lib/static-export";
 import { FEED_ITEM_TYPES, FEED_ITEM_TYPE_LABELS } from "@/modules/content/contracts";
 import { buildHref, feedFiltersToParams, parseFeedFilters, totalPages, type Params } from "@/modules/content/filters";
 import { PAGE_SIZE, getFeedFacets, getTopicNames, listFeedItems } from "@/modules/content/queries";
+import type { StaticFeedRecord } from "@/modules/static/types";
 import { SITE, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,6 +28,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Props = PageProps<"/feed">;
+
+async function StaticFeedBody() {
+  const defaultFilters = parseFeedFilters({});
+  const [{ items, total }, facets] = await Promise.all([listFeedItems(defaultFilters), getFeedFacets()]);
+  const topicNames = await getTopicNames(Object.keys(facets.topics));
+  const initialItems: StaticFeedRecord[] = items.map((item) => ({
+    ...item,
+    publishedAt: item.publishedAt?.toISOString() ?? null,
+    searchTitle: "",
+    searchBody: "",
+  }));
+
+  return (
+    <StaticFeedView
+      initialItems={initialItems}
+      initialTotal={total}
+      initialFacets={facets}
+      initialTopicNames={topicNames}
+    />
+  );
+}
 
 export default function FeedPage({ searchParams }: Props) {
   return (
@@ -41,7 +65,7 @@ export default function FeedPage({ searchParams }: Props) {
         }
       />
       <Suspense fallback={<ListSkeleton rows={10} className="mt-8" />}>
-        <FeedBody searchParams={searchParams} />
+        {IS_STATIC_EXPORT ? <StaticFeedBody /> : <FeedBody searchParams={searchParams} />}
       </Suspense>
     </div>
   );

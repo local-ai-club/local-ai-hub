@@ -1,14 +1,32 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
-  // 产出一个自带最小依赖的目录，Docker 镜像里只需要它和 drizzle/ 迁移文件。
-  output: "standalone",
+const isStaticExport = process.env.STATIC_EXPORT === "1";
+const hasEmptyDynamicRoutes = process.env.STATIC_EMPTY_DYNAMIC_ROUTES === "1";
+
+const nextConfig: NextConfig = {
+  ...(isStaticExport
+    ? {
+        output: "export",
+        images: { unoptimized: true },
+        env: { NEXT_PUBLIC_STATIC_EXPORT: "1" },
+        // 控制静态导出 worker 数量，配合 DB_POOL_MAX=1 将构建期总连接数压在 Supabase Session Pooler 限额之内。
+        experimental: {
+          cpus: 3,
+          staticGenerationMaxConcurrency: 2,
+        },
+      }
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+        // 产出一个自带最小依赖的目录，Docker 镜像里只需要它和 drizzle/ 迁移文件。
+        output: "standalone",
+      }),
 
   // Link 的 href 按真实的路由做类型检查，路径写错在编译期就会暴露。
-  typedRoutes: true,
+  // 仅当静态导出中某类公开集合为空、临时移除对应动态详情路由时关闭，避免模板链接阻断下架发布。
+  typedRoutes: !(isStaticExport && hasEmptyDynamicRoutes),
 
   poweredByHeader: false,
 
@@ -16,6 +34,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pg"],
 
   turbopack: {
+    ...(isStaticExport ? { root: process.cwd() } : {}),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
@@ -24,19 +43,18 @@ const nextConfig: NextConfig = {
     },
   },
 
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
-  },
+  ...(isStaticExport
+    ? {}
+    : {
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [...SECURITY_HEADERS],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

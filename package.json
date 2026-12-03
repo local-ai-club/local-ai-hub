@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "tsx scripts/build-static.ts",
+    "deploy:static": "wrangler deploy",
+    "content:hash": "tsx scripts/public-hash.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

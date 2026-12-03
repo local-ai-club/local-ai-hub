@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 
 import { feedItems, sources, tools, topics, type Database } from "@/db";
 import type { ToolFilters } from "@/modules/content/filters";
@@ -52,7 +52,8 @@ export type FeedItemListItem = Pick<
 export const publishedTool = eq(tools.published, true);
 export const approvedItem = eq(feedItems.status, "approved");
 export const starsFirst = sql`${tools.stars} desc nulls last`;
-export const newestFirst = [desc(feedItems.publishedAt), desc(feedItems.id)] as const;
+export const verifiedFirst = sql`${tools.verifiedAt} desc nulls last`;
+export const newestFirst = [sql`${feedItems.publishedAt} desc nulls last`, desc(feedItems.id)] as const;
 
 export const toolListColumns = {
   slug: tools.slug,
@@ -112,18 +113,18 @@ export function toolWhere(filters: ToolFilters, query: ParsedQuery | null): SQL 
   return and(...conditions);
 }
 
-/** 有关键词时按相关性排，标题里命中的词记双倍；否则按所选的排序方式。 */
+/** 有关键词时按相关性排，标题里命中的词记双倍；否则按所选的排序方式。所有分支统一用 slug 打破平局。 */
 export function toolOrder(sort: ToolFilters["sort"], query: ParsedQuery | null) {
   if (query) {
-    return [desc(relevanceScore(tools.searchVector, tools.searchTitleVector, query.tokens)), starsFirst];
+    return [desc(relevanceScore(tools.searchVector, tools.searchTitleVector, query.tokens)), starsFirst, asc(tools.slug)];
   }
   switch (sort) {
     case "popular":
-      return [starsFirst];
+      return [starsFirst, asc(tools.slug)];
     case "newest":
-      return [desc(tools.verifiedAt), starsFirst];
+      return [verifiedFirst, starsFirst, asc(tools.slug)];
     default:
-      return [desc(tools.featured), starsFirst, desc(tools.verifiedAt)];
+      return [desc(tools.featured), starsFirst, verifiedFirst, asc(tools.slug)];
   }
 }
 
@@ -157,7 +158,7 @@ export async function searchTopics(db: Database, query: ParsedQuery, limit: numb
     .select(topicListColumns)
     .from(topics)
     .where(and(eq(topics.published, true), matchesQuery(topics.searchVector, query.tsquery)))
-    .orderBy(desc(relevanceScore(topics.searchVector, topics.searchTitleVector, query.tokens)))
+    .orderBy(desc(relevanceScore(topics.searchVector, topics.searchTitleVector, query.tokens)), asc(topics.sortOrder), asc(topics.slug))
     .limit(limit);
 }
 

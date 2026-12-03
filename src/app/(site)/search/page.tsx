@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { FeedRow } from "@/components/site/feed-row";
+import { StaticSearchView } from "@/components/site/static-search-view";
 import { ToolRow } from "@/components/site/tool-row";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchForm } from "@/components/ui/search-form";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ListRow } from "@/components/ui/list-row";
+import { IS_STATIC_EXPORT } from "@/lib/static-export";
 import { buildHref, parseSearchFilters, totalPages } from "@/modules/content/filters";
 import { PAGE_SIZE, searchAll } from "@/modules/content/queries";
 import { asRoute } from "@/lib/routes";
@@ -132,7 +134,7 @@ export default function SearchPage({ searchParams }: Props) {
     <div className="page-container py-10 lg:py-14">
       <SectionHeading as="h1" title="搜索" note="工具、技术方案、动态" />
       <Suspense fallback={<ListSkeleton rows={6} className="mt-8" />}>
-        <SearchBody searchParams={searchParams} />
+        {IS_STATIC_EXPORT ? <StaticSearchView /> : <SearchBody searchParams={searchParams} />}
       </Suspense>
     </div>
   );

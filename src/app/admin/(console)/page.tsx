@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 export const metadata = { title: "概览" };
 
+import { DeployStaticButton } from "@/components/admin/deploy-static-button";
 import { RunIngestButton } from "@/components/admin/run-ingest-button";
 import { PageTitle } from "@/components/admin/form-layout";
 import { ListSkeleton } from "@/components/ui/skeleton";
@@ -91,9 +92,16 @@ async function OverviewBody() {
           </section>
 
           <section>
-            <SectionHeading title="抓取" note="定时任务每小时一轮" />
+            <SectionHeading title="抓取" note="每日定时运行或手动触发" />
             <div className="mt-4">
               <RunIngestButton />
+            </div>
+          </section>
+
+          <section>
+            <SectionHeading title="线上发布" note="集中审核或下架后一键同步" />
+            <div className="mt-4">
+              <DeployStaticButton />
             </div>
           </section>
 

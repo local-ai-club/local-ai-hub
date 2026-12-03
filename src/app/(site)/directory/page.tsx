@@ -5,11 +5,13 @@ import type { Metadata } from "next";
 
 import { ActiveFilters, FilterPanel, SortLinks, directoryFilterGroups } from "@/components/site/filters";
 import { FilterLayout } from "@/components/site/filter-layout";
+import { StaticDirectoryView } from "@/components/site/static-directory-view";
 import { ToolRow } from "@/components/site/tool-row";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchForm } from "@/components/ui/search-form";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { IS_STATIC_EXPORT } from "@/lib/static-export";
 import { HARDWARE_LABELS, PLATFORM_LABELS, PRICING_LABELS, toolCategory } from "@/modules/content/contracts";
 import {
   buildHref,
@@ -20,6 +22,7 @@ import {
   type Params,
 } from "@/modules/content/filters";
 import { PAGE_SIZE, getToolFacets, listTools, listTopics } from "@/modules/content/queries";
+import type { StaticToolRecord } from "@/modules/static/types";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -155,12 +158,37 @@ async function DirectoryBody({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
+async function StaticDirectoryBody() {
+  const defaultFilters = parseToolFilters({});
+  const [{ items, total }, facets, topicList] = await Promise.all([
+    listTools(defaultFilters),
+    getToolFacets(),
+    listTopics(),
+  ]);
+  const initialItems: StaticToolRecord[] = items.map((tool) => ({
+    ...tool,
+    verifiedAt: tool.verifiedAt?.toISOString() ?? null,
+    searchTitle: "",
+    searchBody: "",
+  }));
+  const initialTopics = topicList.map((topic) => ({ slug: topic.slug, name: topic.name }));
+
+  return (
+    <StaticDirectoryView
+      initialItems={initialItems}
+      initialTotal={total}
+      initialFacets={facets}
+      initialTopics={initialTopics}
+    />
+  );
+}
+
 export default function DirectoryPage({ searchParams }: Props) {
   return (
     <div className="page-container py-10 lg:py-14">
       <SectionHeading as="h1" title="工具目录" note="按分类、平台、算力门槛、所属专题筛选" />
       <Suspense fallback={<ListSkeleton rows={10} className="mt-8" />}>
-        <DirectoryBody searchParams={searchParams} />
+        {IS_STATIC_EXPORT ? <StaticDirectoryBody /> : <DirectoryBody searchParams={searchParams} />}
       </Suspense>
     </div>
   );

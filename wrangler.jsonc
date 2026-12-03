@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers Static Assets 纯静态配置（零 Worker 入口，静态请求免费不限量）
+  "name": "local-ai",
+  "compatibility_date": "2026-12-03",
+  "routes": [
+    {
+      "pattern": "local-ai.guoxudong.io",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // 启用 Workers Previews（由 preview-pr.yml 通过 wrangler preview 创建，PR 关闭后自动清理）
+  "previews": {}
+}

@@ -21,7 +21,15 @@ function createDatabase(): Database {
       "缺少 DATABASE_URL。本地开发先运行 `npm run db:start`，配置说明见 .env.example。",
     );
   }
-  const pool = new Pool({ connectionString: url, max: 10, idleTimeoutMillis: 30_000 });
+  // 静态导出会并发起多个 Next 构建 worker，每个 worker 只占 1 条连接，避免冲破 Supabase 免费版 Session Pooler（15 连接）上限。
+  const defaultPoolMax = process.env.STATIC_EXPORT === "1" ? 1 : 10;
+  const parsedPoolMax = Number.parseInt(process.env.DB_POOL_MAX ?? "", 10);
+  const max = Number.isFinite(parsedPoolMax) && parsedPoolMax > 0 ? parsedPoolMax : defaultPoolMax;
+  const pool = new Pool({
+    connectionString: url,
+    max,
+    idleTimeoutMillis: process.env.STATIC_EXPORT === "1" ? 5_000 : 30_000,
+  });
   pool.on("error", (error) => {
     // 空闲连接被数据库单方面断开时只会触发这个事件，不处理会让进程退出。
     console.error("[db] 空闲连接出错", error);
