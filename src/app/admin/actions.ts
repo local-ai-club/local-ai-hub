@@ -9,6 +9,7 @@ import { feedItems, getDatabase, sources, tools, topics } from "@/db";
 import { verifyAdminCredentials } from "@/modules/admin-auth/admins";
 import { isLocked, recordFailure, resetFailures } from "@/modules/admin-auth/rate-limit";
 import { createAdminSession, destroyAdminSession, requireAdmin } from "@/modules/admin-auth/session";
+import { triggerStaticDeploy } from "@/modules/admin/deploy";
 import {
   failureState,
   feedItemEditFromForm,
@@ -392,4 +393,13 @@ export async function runIngestAction(): Promise<ActionState> {
   } finally {
     releaseIngestLock();
   }
+}
+
+/* ---------- 触发线上静态发布 ---------- */
+
+export async function triggerStaticDeployAction(): Promise<ActionState> {
+  await requireAdmin();
+  const result = await triggerStaticDeploy();
+  if (!result.ok) return failureState(result.message);
+  return { ok: true, error: null, message: result.message };
 }

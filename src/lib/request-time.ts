@@ -9,5 +9,6 @@ import { connection } from "next/server";
  * 调用它的组件必须位于 <Suspense> 之内。
  */
 export const atRequestTime = cache(async () => {
+  if (process.env.STATIC_EXPORT === "1") return;
   await connection();
 });
