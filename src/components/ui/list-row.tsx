@@ -12,38 +12,67 @@ export interface ListRowProps {
   folio?: ReactNode;
   children?: ReactNode;
   leading?: ReactNode;
+  media?: ReactNode;
   size?: "md" | "sm";
   wrap?: boolean;
   className?: string;
 }
 
-export function ListRow({ href, title, folio, children, leading, size = "md", wrap = false, className }: ListRowProps) {
+export function ListRow({
+  href,
+  title,
+  folio,
+  children,
+  leading,
+  media,
+  size = "md",
+  wrap = false,
+  className,
+}: ListRowProps) {
   const compact = size === "sm";
+  const content = (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-baseline gap-3">
+        {leading}
+        <Link
+          href={asRoute(href)}
+          className={cn(
+            "min-w-0 text-ink transition-colors group-hover:text-seal group-hover:underline",
+            compact ? "text-[15px] leading-6" : "text-base leading-6",
+            wrap ? "text-balance" : "truncate",
+            LINK_FOCUS,
+          )}
+        >
+          {title}
+        </Link>
+      </div>
+      {children && (
+        <p className={cn("mt-0.5 max-w-[64ch] text-pretty text-ink-2", compact ? "text-[13px] leading-5" : "text-sm leading-relaxed")}>
+          {children}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     // CSS @container 仅对后代生效，故 li 作容器、网格放在内层 div。
     <li className={cn("group @container border-b border-rule", compact ? "py-2" : "py-2.5 sm:py-3", className)}>
       <div className="grid grid-cols-1 gap-y-0.5 @md:grid-cols-[minmax(0,1fr)_auto] @md:gap-x-4">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-3">
-            {leading}
+        {media ? (
+          <div className={cn("flex min-w-0", children ? "items-start gap-3.5" : "items-center gap-2.5")}>
             <Link
               href={asRoute(href)}
-              className={cn(
-                "min-w-0 text-ink transition-colors group-hover:text-seal group-hover:underline",
-                compact ? "text-[15px] leading-6" : "text-base leading-6",
-                wrap ? "text-balance" : "truncate",
-                LINK_FOCUS,
-              )}
+              tabIndex={-1}
+              aria-hidden="true"
+              className={cn("shrink-0", children ? "mt-0.5" : "")}
             >
-              {title}
+              {media}
             </Link>
+            {content}
           </div>
-          {children && (
-            <p className={cn("mt-0.5 max-w-[64ch] text-pretty text-ink-2", compact ? "text-[13px] leading-5" : "text-sm leading-relaxed")}>
-              {children}
-            </p>
-          )}
-        </div>
+        ) : (
+          content
+        )}
         {folio !== undefined && (
           <span
             className={cn(

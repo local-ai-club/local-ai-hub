@@ -1,0 +1,154 @@
+.tool-logo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background-color: color-mix(in oklab, var(--seal-tint) 65%, var(--paper));
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.tool-logo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  transition: filter 150ms ease, opacity 150ms ease;
+}
+
+.tool-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--seal);
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  transition: opacity 150ms ease;
+}
+
+.tool-logo[data-fallback="true"]::after {
+  content: none;
+}
+
+.tool-logo__monogram {
+  font-family: var(--font-mono);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--seal);
+  user-select: none;
+  transition: color 150ms ease;
+}
+
+.dark .tool-logo {
+  background-color: color-mix(in oklab, var(--seal-tint) 75%, var(--paper));
+}
+
+.dark .tool-logo__img {
+  filter: grayscale(1) contrast(1.08) brightness(1.18);
+  mix-blend-mode: normal;
+  opacity: 0.92;
+}
+
+/* 使用 :where 保持 (0,2,0) 优先级，确保下方悬停/聚焦重置规则 (0,3,0) 能统一还原原色。 */
+.dark
+  :where(
+    .tool-logo[data-tone="dark"],
+    .tool-logo[data-tone="dark-ink"],
+    .tool-logo[data-tone="deep-color"]
+  )
+  .tool-logo__img {
+  filter: invert(1) grayscale(1) contrast(1.06) brightness(0.92);
+}
+
+.dark .tool-logo::after {
+  background-color: var(--seal);
+  mix-blend-mode: multiply;
+  opacity: 1;
+}
+
+:is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo,
+.tool-logo:hover,
+.tool-logo:focus-visible {
+  border-color: var(--seal);
+  background-color: var(--paper);
+}
+
+:is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo::after,
+.tool-logo:hover::after,
+.tool-logo:focus-visible::after {
+  opacity: 0;
+}
+
+:is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo__img,
+.tool-logo:hover .tool-logo__img,
+.tool-logo:focus-visible .tool-logo__img {
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+:is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo__monogram,
+.tool-logo:hover .tool-logo__monogram,
+.tool-logo:focus-visible .tool-logo__monogram {
+  color: var(--ink);
+}
+
+.dark
+  :is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo[data-tone="dark"]
+  .tool-logo__img,
+.dark .tool-logo[data-tone="dark"]:hover .tool-logo__img,
+.dark .tool-logo[data-tone="dark"]:focus-visible .tool-logo__img {
+  filter: invert(1);
+}
+
+.dark
+  :is(
+    .group:hover,
+    .group:focus-within,
+    .tool-logo-trigger:hover,
+    .tool-logo-trigger:focus-within
+  )
+  .tool-logo[data-tone="dark-ink"],
+.dark .tool-logo[data-tone="dark-ink"]:hover,
+.dark .tool-logo[data-tone="dark-ink"]:focus-visible {
+  background-color: color-mix(in oklab, var(--ink) 94%, var(--paper));
+}
