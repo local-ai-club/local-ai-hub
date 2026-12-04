@@ -1,0 +1,267 @@
+/* Reusable ASCII / Ordered-Dither EffectLayer & EffectPanel — follows page light/dark tokens */
+
+.ef-layer {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.ef-layer__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ef-layer__overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Control panel: ~420px wide, centered below or beside the asset, never covering it */
+.ef-panel {
+  --ef-bg: var(--color-paper-2, var(--paper));
+  --ef-surface: var(--color-paper-3, color-mix(in oklab, var(--paper) 90%, var(--ink) 10%));
+  --ef-track: color-mix(in oklab, var(--color-ink, var(--ink)) 10%, var(--ef-bg));
+  --ef-fill: color-mix(in oklab, var(--color-accent, var(--seal)) 28%, var(--ef-bg));
+  --ef-thumb: var(--color-paper, var(--paper));
+  --ef-thumb-border: var(--color-ink, var(--ink));
+  --ef-ink: var(--color-ink, var(--ink));
+  --ef-muted: var(--color-ink-2, var(--ink-2));
+  --ef-rule: var(--color-rule, var(--rule));
+  --ef-border: var(--color-control-border, var(--ink-3));
+  --ef-accent: var(--color-accent, var(--seal));
+  --ef-accent-ink: var(--color-accent-ink, var(--paper));
+
+  width: min(420px, 100%);
+  margin-inline: auto;
+  margin-top: var(--space-md, 16px);
+  padding: var(--space-xs, 8px) var(--space-md, 16px) var(--space-sm, 12px);
+  border-radius: 12px;
+  border: var(--rule-hair, 1px) solid var(--ef-rule);
+  background: var(--ef-bg);
+  color: var(--ef-ink);
+}
+
+.ef-row {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm, 12px);
+  min-height: 46px;
+  border-bottom: var(--rule-hair, 1px) solid color-mix(in oklab, var(--ef-rule) 65%, transparent);
+}
+
+.ef-row__label {
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 400;
+  color: var(--ef-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Segmented tabs (Filter / Sample tones) with sliding highlight pill */
+.ef-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--ef-track);
+}
+
+.ef-seg__pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 4.5px);
+  border-radius: 6px;
+  background: var(--ef-accent);
+  transform: translateX(calc(var(--seg-idx, 0) * (100% + 3px)));
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.ef-seg__btn {
+  position: relative;
+  z-index: 1;
+  min-height: 28px;
+  padding: 0 var(--space-xs, 8px);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ef-muted);
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 400;
+  cursor: pointer;
+  transition: color var(--dur-micro, 120ms) var(--ease-out, ease-out);
+}
+
+.ef-seg__btn:hover {
+  color: var(--ef-ink);
+}
+
+.ef-seg__btn[aria-selected="true"],
+.ef-seg__btn[aria-checked="true"] {
+  color: var(--ef-accent-ink);
+}
+
+/* Round 22px palette swatches with gapped selection ring */
+.ef-swatches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ef-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ef-ink) 20%, transparent);
+  background-color: var(--ef-surface);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: transform var(--dur-micro, 120ms) var(--ease-out, ease-out);
+}
+
+.ef-swatch:hover {
+  transform: scale(1.08);
+}
+
+.ef-swatch[aria-checked="true"] {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: 2px;
+}
+
+/* Slider: 22px track (8px radius), filled part, 50 snap mark, 9x30 thumb (3px radius), centered number box */
+.ef-slider-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+}
+
+.ef-slider-track {
+  position: relative;
+  height: 22px;
+  border-radius: 8px;
+  background: var(--ef-track);
+  pointer-events: none;
+}
+
+.ef-slider-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(4.5px + (100% - 9px) * var(--pct, 0));
+  border-radius: 8px;
+  background: var(--ef-fill);
+}
+
+.ef-slider-snap {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ef-ink) 32%, transparent);
+}
+
+.ef-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(4.5px + (100% - 9px) * var(--pct, 0));
+  width: 9px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border-radius: 3px;
+  border: 1.5px solid var(--ef-thumb-border);
+  background: var(--ef-thumb);
+}
+
+.ef-slider-input {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% - 62px);
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.ef-slider-input:focus-visible ~ .ef-num-box {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: 1px;
+}
+
+.ef-num-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 6px;
+  border: var(--rule-hair, 1px) solid var(--ef-rule);
+  background: var(--color-paper, var(--paper));
+  color: var(--ef-ink);
+  font-size: var(--text-xs, 0.8125rem);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+
+.ef-panel__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-xs, 8px);
+}
+
+.ef-reset-btn {
+  min-height: 32px;
+  padding: 0 var(--space-sm, 12px);
+  border: var(--rule-hair, 1px) solid var(--ef-border);
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--ef-muted);
+  font-size: var(--text-xs, 0.8125rem);
+  cursor: pointer;
+  transition:
+    color var(--dur-micro, 120ms) var(--ease-out, ease-out),
+    border-color var(--dur-micro, 120ms) var(--ease-out, ease-out);
+}
+
+.ef-reset-btn:hover {
+  color: var(--ef-ink);
+  border-color: var(--ef-ink);
+}
+
+@media (max-width: 30rem) {
+  .ef-row {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--space-xs, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-seg__pill,
+  .ef-seg__btn,
+  .ef-swatch,
+  .ef-reset-btn {
+    transition-duration: 0.01ms !important;
+  }
+}
