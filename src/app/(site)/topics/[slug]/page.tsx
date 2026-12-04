@@ -120,14 +120,14 @@ async function TopicBody({ params }: Pick<Props, "params">) {
               </ol>
             </nav>
 
-            <header className="mt-5 max-w-3xl">
+            <header className="mt-5">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                <h1 className="font-display text-[36px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance">
+                <h1 className="font-display text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] text-balance sm:text-[36px]">
                   {topic.name}
                 </h1>
                 <Tag tone="seal">{topic.kicker}</Tag>
               </div>
-              <p className="mt-3 max-w-[54ch] text-pretty text-lg leading-relaxed text-ink-2">
+              <p className="mt-3 text-pretty text-lg leading-relaxed text-ink-2">
                 {topic.summary}
               </p>
               <p className="mt-3 font-mono text-[13px] leading-6 text-ink-3">

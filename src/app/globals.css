@@ -283,15 +283,6 @@ dfn {
   line-height: 1.8;
 }
 
-.article-body > * {
-  /* 用 612px 而非 em，避免大字号标题按自身 em 计算后比正文宽。 */
-  max-width: 612px;
-}
-
-.article-body > .table-wrap {
-  max-width: none;
-}
-
 /* 锚点滚动偏移需避开浮现后的固定顶栏（72px + 24px 留白）。 */
 .article-body h2,
 .article-body h3,
@@ -300,36 +291,42 @@ dfn {
 }
 
 .article-body > * + * {
-  margin-top: 1.1em;
+  margin-top: 1.15em;
 }
 
 .article-body h2 {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  margin-top: 2.6em;
-  padding-bottom: 0.4em;
+  margin-top: 2.5em;
+  padding-bottom: 0.45em;
   border-bottom: 1px solid var(--rule-strong);
+}
+
+.article-body > h2:first-child {
+  margin-top: 0;
 }
 
 .article-body h3 {
   font-weight: 600;
   font-size: 1.125rem;
-  line-height: 1.5;
+  line-height: 1.45;
   letter-spacing: -0.01em;
-  margin-top: 1.8em;
+  margin-top: 1.85em;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--seal);
 }
 
 .article-body h2 + h3 {
-  margin-top: 1.2em;
+  margin-top: 1.35em;
 }
 
 .article-body ul,
 .article-body ol {
-  padding-left: 1.6em;
+  padding-left: 1.45em;
 }
 
 .article-body ul {
@@ -341,7 +338,13 @@ dfn {
 }
 
 .article-body li + li {
-  margin-top: 0.4em;
+  margin-top: 0.55em;
+}
+
+.article-body li::marker {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
 }
 
 .article-body p,
@@ -351,6 +354,14 @@ dfn {
 
 .article-body a {
   color: var(--seal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--seal) 38%, transparent);
+  text-underline-offset: 0.24em;
+  transition: text-decoration-color 150ms ease;
+}
+
+.article-body a:hover {
+  text-decoration-color: var(--seal);
 }
 
 .article-body strong {
@@ -361,7 +372,8 @@ dfn {
   font-family: var(--font-mono);
   font-size: 0.84em;
   background: var(--seal-tint);
-  padding: 0.1em 0.35em;
+  padding: 0.12em 0.36em;
+  overflow-wrap: break-word;
 }
 
 .article-body pre {
@@ -369,6 +381,7 @@ dfn {
   font-size: 0.8125rem;
   line-height: 1.65;
   border: 1px solid var(--rule-strong);
+  background: color-mix(in oklab, var(--ink) 2.5%, transparent);
   padding: 1em 1.25em;
   overflow-x: auto;
 }
@@ -377,11 +390,12 @@ dfn {
   font-size: inherit;
   background: none;
   padding: 0;
+  overflow-wrap: normal;
 }
 
 .article-body blockquote {
-  border-left: 1px solid var(--rule-strong);
-  padding-left: 1.25em;
+  border-left: 2px solid var(--rule-strong);
+  padding-left: 1.15em;
   color: var(--ink-2);
 }
 
@@ -395,14 +409,21 @@ dfn {
   height: auto;
 }
 
+.article-body .table-wrap {
+  margin-block: 1.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .article-body table,
 .spec-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 0.84375rem;
   line-height: 1.55;
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .article-body th,
@@ -411,95 +432,66 @@ dfn {
 .spec-table td {
   text-align: left;
   vertical-align: top;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--rule);
-}
-
-.article-body th,
-.article-body td {
-  padding-inline: 0.75rem;
-}
-
-.article-body tr > :first-child {
-  white-space: nowrap;
 }
 
 .article-body thead th,
 .spec-table thead th {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--rule-strong);
+  background: color-mix(in oklab, var(--ink) 2.5%, transparent);
+}
+
+.article-body tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.article-body tbody tr:hover {
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+
+.article-body tr > :first-child {
+  font-weight: 500;
+  min-width: 6.5em;
+}
+
+.article-body tbody td code {
+  font-size: 0.85em;
+}
+
+.article-body table.table-wide {
+  min-width: 56rem;
+}
+
+.article-body table.table-wide tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 8.5em;
+  max-width: 13em;
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+}
+
+.article-body table.table-wide thead th:first-child {
+  background: color-mix(in oklab, var(--paper) 97%, var(--ink) 3%);
+}
+
+.article-body table.table-wide tbody tr:hover > :first-child {
+  background: color-mix(in oklab, var(--paper) 97%, var(--ink) 3%);
 }
 
 .article-body tr:last-child td,
 .spec-table tr:last-child td,
 .spec-table tr:last-child th {
   border-bottom: 0;
-}
-
-.article-body .table-wrap {
-  container: article-table / inline-size;
-}
-
-@container article-table (width < 52rem) {
-  .article-body table.table-compare > thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .article-body table.table-compare > tbody,
-  .article-body table.table-compare > tbody > tr {
-    display: block;
-  }
-
-  .article-body table.table-compare > tbody > tr {
-    padding: 0.85rem 0 0.3rem;
-    border-bottom: 1px solid var(--rule-strong);
-  }
-
-  .article-body table.table-compare > tbody > tr:last-child {
-    border-bottom: 0;
-  }
-
-  .article-body table.table-compare td {
-    display: grid;
-    grid-template-columns: minmax(5em, 8em) minmax(0, 1fr);
-    column-gap: 0.75rem;
-    align-items: baseline;
-    padding: 0.2rem 0;
-    border-bottom: 0;
-    text-align: left !important;
-  }
-
-  .article-body table.table-compare td::before {
-    content: attr(data-label);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: calc(0.875rem * 1.55);
-    letter-spacing: 0.08em;
-    color: var(--ink-3);
-  }
-
-  .article-body table.table-compare td:first-child {
-    display: block;
-    padding: 0 0 0.45rem;
-    white-space: normal;
-    font-family: var(--font-display);
-    font-size: 0.9375rem;
-    font-weight: 600;
-  }
-
-  .article-body table.table-compare td:first-child::before {
-    content: none;
-  }
 }
 
 .spec-table th[scope="row"] {

@@ -24,7 +24,8 @@ export function remarkTableLabels() {
       if (!head) return;
       const labels = head.children.map(nodeText);
       if (labels.length < 3) return;
-      table.data = { ...table.data, hProperties: { ...table.data?.hProperties, className: ["table-compare"] } };
+      const className = labels.length >= 6 ? ["table-compare", "table-wide"] : ["table-compare"];
+      table.data = { ...table.data, hProperties: { ...table.data?.hProperties, className } };
       for (const row of body) {
         row.children.forEach((cell, column) => {
           const label = labels[column];

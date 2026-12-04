@@ -180,6 +180,18 @@
   padding-right: 0.25rem;
 }
 
+/* Keep compact numeric blog tables fitting on one screen without sticky wide-table scroll */
+.blog-article-main .article-body table.table-wide {
+  min-width: 0;
+}
+
+.blog-article-main .article-body table.table-wide tr > :first-child {
+  position: static;
+  max-width: none;
+  background: transparent;
+  border-right: 0;
+}
+
 .blog-article-main .article-body td code {
   font-size: 0.85em;
   white-space: nowrap;
