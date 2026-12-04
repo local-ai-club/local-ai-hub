@@ -1,5 +1,6 @@
 /* Unified homepage-style Header & Mast Footer shared across / and all (site) pages */
 
+.v-nav-slot,
 .v-nav,
 .v-footer {
   --vc-paper: var(--paper);
@@ -18,6 +19,7 @@
   --vc-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dark .v-nav-slot,
 .dark .v-nav,
 .dark .v-footer {
   --vc-paper-2: color-mix(in oklab, var(--paper) 94%, var(--ink) 6%);
@@ -31,15 +33,69 @@
   padding-inline: var(--vc-gutter);
 }
 
-/* Sticky edge-aligned header */
+/* Slot preserves document flow height so switching header to fixed never causes layout shift */
+.v-nav-slot {
+  position: relative;
+  height: var(--vc-nav-height);
+  flex-shrink: 0;
+}
+
+/* Header belongs to the page at the top (clear, no background) and floats once the opening leaves */
 .v-nav {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 300;
   height: var(--vc-nav-height);
-  background: color-mix(in oklab, var(--vc-paper) 90%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--vc-rule);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.v-nav[data-floating="enter-from"],
+.v-nav[data-floating="entering"],
+.v-nav[data-floating="visible"],
+.v-nav[data-floating="exiting"] {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  background: var(--floating-bar);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom-color: color-mix(in oklab, var(--vc-rule) 65%, transparent);
+  box-shadow: var(--floating-shadow);
+}
+
+.v-nav[data-floating="enter-from"] {
+  opacity: 0;
+  transform: translateY(-24px);
+  filter: blur(8px);
+  transition: none;
+}
+
+.v-nav[data-floating="entering"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+  transition:
+    transform 320ms ease-out,
+    opacity 320ms ease-out,
+    filter 320ms ease-out;
+}
+
+.v-nav[data-floating="visible"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.v-nav[data-floating="exiting"] {
+  opacity: 0;
+  transform: translateY(-24px);
+  filter: blur(8px);
+  transition:
+    transform 120ms ease-in,
+    opacity 120ms ease-in,
+    filter 120ms ease-in;
 }
 
 .v-nav__inner {
@@ -123,6 +179,10 @@
 
 .v-nav__drawer {
   display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: 299;
   border-bottom: 1px solid var(--vc-rule);
   background: var(--vc-paper);
   padding: 16px 0 24px;
@@ -308,7 +368,14 @@
   height: 100%;
 }
 
+@media (max-width: 70rem) {
+  main:has(.docs-route) + .v-footer {
+    padding-bottom: calc(var(--docs-bottom-bar-height, 56px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 60rem) {
+  .v-nav-slot,
   .v-nav,
   .v-footer {
     --vc-gutter: 24px;
@@ -343,6 +410,7 @@
 }
 
 @media (max-width: 40rem) {
+  .v-nav-slot,
   .v-nav,
   .v-footer {
     --vc-gutter: 16px;
@@ -355,10 +423,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .v-nav,
+  .v-nav[data-floating="enter-from"],
+  .v-nav[data-floating="entering"],
+  .v-nav[data-floating="visible"],
+  .v-nav[data-floating="exiting"],
   .v-nav__link,
   .v-footer__col-link,
   .v-footer__icon-btn {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
     transform: none !important;
+    filter: none !important;
   }
 }
