@@ -22,17 +22,25 @@ function remarkHeadingIds() {
 }
 
 const components: Components = {
-  a({ href, title, children }) {
+  a({ node, href, title, className, children, ...rest }) {
+    void node;
     if (!href) return <>{children}</>;
+    if (href.startsWith("#")) {
+      return (
+        <a href={href} title={title} className={className} {...rest}>
+          {children}
+        </a>
+      );
+    }
     if (href.startsWith("/")) {
       return (
-        <Link href={asRoute(href)} title={title}>
+        <Link href={asRoute(href)} title={title} className={className}>
           {children}
         </Link>
       );
     }
     return (
-      <a href={href} title={title} target="_blank" rel="noopener noreferrer">
+      <a href={href} title={title} className={className} target="_blank" rel="noopener noreferrer" {...rest}>
         {children}
         <span className="sr-only">（在新标签页打开）</span>
       </a>
