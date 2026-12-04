@@ -75,6 +75,7 @@
 
 @layer base {
   html {
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scrollbar-color: var(--rule-strong) transparent;
@@ -83,6 +84,7 @@
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);

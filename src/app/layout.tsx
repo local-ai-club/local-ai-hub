@@ -15,6 +15,14 @@ const grotesk = localFont({
   adjustFontFallback: "Arial",
 });
 
+const geologica = localFont({
+  src: "./fonts/Geologica-latin.woff2",
+  variable: "--font-geologica",
+  weight: "200 500",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
 const jetbrainsMono = localFont({
   src: "./fonts/JetBrainsMono-latin.woff2",
   variable: "--font-jetbrains-mono",
@@ -39,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="zh-CN"
       suppressHydrationWarning
-      className={`${grotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${grotesk.variable} ${geologica.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>{children}</ThemeProvider>

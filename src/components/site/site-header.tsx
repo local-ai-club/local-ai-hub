@@ -1,36 +1,104 @@
-import Link from "next/link";
+"use client";
 
-import { NavLinks } from "@/components/site/nav-links";
-import { SearchForm } from "@/components/ui/search-form";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+import "./site-chrome.css";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { useMounted } from "@/lib/mounted";
 import { SITE } from "@/lib/site";
 
-export function SiteHeader() {
+const NAV_ITEMS = [
+  { href: "/directory", label: "工具目录" },
+  { href: "/topics", label: "技术方案" },
+  { href: "/feed", label: "最新动态" },
+  { href: "/about", label: "关于" },
+] as const;
+
+function NavLinkList({ pathname }: { pathname: string | null }) {
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-rule-strong bg-bar text-bar-fg">
-        <div className="page-container flex h-14 items-center gap-3 lg:h-[72px] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6">
-          <Link
-            href="/"
-            className="shrink-0 font-display text-lg leading-none font-semibold tracking-[-0.01em] text-ink lg:text-xl"
+    <ul className="v-nav__links">
+      {NAV_ITEMS.map((item) => {
+        const active =
+          pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="v-nav__link"
+            >
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MountedNavLinkList() {
+  return <NavLinkList pathname={usePathname()} />;
+}
+
+export function SiteHeader() {
+  const mounted = useMounted();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header className="v-nav">
+      <div className="v-chrome-container v-nav__inner">
+        <Link href="/" className="v-nav__brand" aria-label={`${SITE.name} 首页`}>
+          <BrandLogo size={28} className="v-nav__logo" />
+          <span>{SITE.name}</span>
+        </Link>
+
+        <nav aria-label="主导航">
+          {mounted ? <MountedNavLinkList /> : <NavLinkList pathname={null} />}
+        </nav>
+
+        <div className="v-nav__end">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="v-nav__menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="v-mobile-drawer"
+            onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {SITE.name}
-          </Link>
-
-          <nav aria-label="主导航" className="hidden lg:block lg:justify-self-center">
-            <NavLinks />
-          </nav>
-
-          <div className="flex min-w-0 flex-1 items-center gap-1 lg:w-80 lg:flex-none lg:justify-self-end lg:gap-2">
-            <SearchForm action="/search" className="min-w-0 flex-1" />
-            <ThemeToggle />
-          </div>
+            {menuOpen ? "关闭" : "菜单"}
+          </button>
         </div>
-      </header>
+      </div>
 
-      <nav aria-label="主导航" className="page-container py-0.5 lg:hidden">
-        <NavLinks />
-      </nav>
-    </>
+      <div id="v-mobile-drawer" className="v-nav__drawer" data-open={menuOpen ? "true" : "false"}>
+        <div className="v-chrome-container">
+          <ul className="v-nav__drawer-list">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="v-nav__drawer-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/search"
+                className="v-nav__drawer-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                搜索
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
   );
 }

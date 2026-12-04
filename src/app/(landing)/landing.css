@@ -1,0 +1,277 @@
+/* Hallmark · shape: Feature Stack · genre: modern-minimal · theme: Vantage (by request) · job: try · draw: 0447b4
+ * hero: Counter · nav: edge-aligned · footer: mast · imagery: micro-stippled plates 3, live 3D point cloud, live sweeping section cut · signature: interactive 3D local-AI hardware point cloud with live sweep and 3D-anchored leaders · vantage: object/site-palette · modes: light+dark
+ * axes: light-dark/grotesk-sans/site-seal · posture: restrained · contrast: pass · fold: pass · hero-review: fix · 5 findings · 5 resolved · finish-review: subagent · 8 findings · 8 resolved 0 unresolved · gap: none · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: H, initial cloud density was sparse on light paper and callouts floated unanchored; raised density to 16k points on transparent ground, drew live 3D-projected leaders, and integrated the specimen rail into the Counter hero */
+@import "./tokens.css";
+@import "./sections-visual.css";
+
+.vantage-root {
+  min-height: 100svh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: var(--body-weight);
+  font-variation-settings: "SHRP" 0;
+  line-height: 1.6;
+  caret-color: var(--color-accent);
+  scrollbar-color: var(--color-rule-2) var(--color-paper);
+}
+
+.vantage-root ::selection {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  color: var(--color-ink);
+}
+
+.vantage-root h1,
+.vantage-root h2,
+.vantage-root h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-variation-settings: "SHRP" 100;
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.vantage-root h1 {
+  max-width: 14ch;
+  font-size: var(--text-display);
+}
+
+.vantage-root h2 {
+  max-width: 22ch;
+  font-size: var(--text-section);
+  line-height: 1.14;
+}
+
+.vantage-root h3 {
+  max-width: 32ch;
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.vantage-root p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.vantage-root :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.v-skip {
+  position: absolute;
+  left: var(--space-md);
+  top: calc(-1 * var(--space-3xl));
+  z-index: var(--z-toast);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.v-skip:focus-visible {
+  top: var(--space-md);
+}
+
+.v-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.v-lead {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  max-width: 44ch;
+  color: var(--color-ink-2);
+}
+
+.v-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.v-unit {
+  color: var(--color-muted);
+  font-size: 0.78em;
+  font-weight: 400;
+}
+
+/* Vantage corner ticks: hairline box drawn strictly at the four corners */
+.v-ticks {
+  position: relative;
+}
+
+.v-ticks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 /
+    calc(100% - var(--tick)) calc(100% - var(--tick));
+  mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 /
+    calc(100% - var(--tick)) calc(100% - var(--tick));
+}
+
+/* Vantage controls: pill primary + hairline secondary, all states */
+.v-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.v-btn:hover {
+  background: var(--color-accent-hi);
+  border-color: var(--color-accent-hi);
+}
+
+.v-btn:active {
+  transform: translateY(1px);
+}
+
+.v-btn:disabled,
+.v-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.v-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.v-btn--line {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-control-border);
+}
+
+.v-btn--line:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+}
+
+.v-btn--nav {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+
+/* Hero — Counter posture */
+.v-hero {
+  min-height: clamp(660px, calc(100svh - var(--nav-height)), 828px);
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-xl);
+}
+
+.v-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.v-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.v-hero__lead {
+  margin-top: var(--space-lg);
+}
+
+.v-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.v-cloud-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.v-cloud-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 64svh, 620px);
+  background: transparent;
+}
+
+.v-cloud-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.v-cloud-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+  padding-inline: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+@media (max-width: 60rem) {
+  .v-hero {
+    min-height: auto;
+    padding-block: var(--space-lg);
+  }
+
+  .v-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .v-cloud-viewport {
+    height: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-btn {
+    transition-duration: 0.01ms !important;
+  }
+}
