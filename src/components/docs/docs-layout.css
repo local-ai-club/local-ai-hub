@@ -31,11 +31,11 @@
 
 .docs-banner {
   border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 28px;
+  padding-bottom: 24px;
 }
 
 .docs-content {
-  margin-top: 36px;
+  margin-top: 28px;
   min-width: 0;
 }
 
@@ -384,6 +384,11 @@
   color: var(--seal);
 }
 
+/* Tighten global SiteFooter top gap below docs pager */
+main:has(.docs-route) + .v-footer {
+  margin-top: 56px;
+}
+
 /* Tablet: hide right outline, show bottom bar */
 @media (max-width: 70rem) {
   .docs-grid {
@@ -392,6 +397,10 @@
 
   .docs-outline {
     display: none;
+  }
+
+  main:has(.docs-route) + .v-footer {
+    margin-top: 40px;
   }
 }
 

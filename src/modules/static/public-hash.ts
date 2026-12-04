@@ -3,6 +3,7 @@ import { asc, eq } from "drizzle-orm";
 
 import { feedItems, sources, tools, topics, type Database } from "@/db";
 import { formatFullDate } from "@/lib/format";
+import { readAllBlogPosts } from "@/modules/blog/store";
 import { newestFirst } from "@/modules/search/search-queries";
 
 export interface PublicContentFingerprint {
@@ -10,12 +11,13 @@ export interface PublicContentFingerprint {
   counts: {
     tools: number;
     topics: number;
+    posts: number;
     feedItems: number;
   };
 }
 
 export async function computePublicContentHash(db: Database): Promise<PublicContentFingerprint> {
-  const [toolRows, topicRows, feedRows] = await Promise.all([
+  const [toolRows, topicRows, blogPosts, feedRows] = await Promise.all([
     db
       .select({
         slug: tools.slug,
@@ -57,6 +59,7 @@ export async function computePublicContentHash(db: Database): Promise<PublicCont
       .from(topics)
       .where(eq(topics.published, true))
       .orderBy(asc(topics.sortOrder), asc(topics.slug)),
+    readAllBlogPosts(),
     db
       .select({
         id: feedItems.id,
@@ -93,6 +96,18 @@ export async function computePublicContentHash(db: Database): Promise<PublicCont
       ...row,
       updatedAt: row.updatedAt.toISOString(),
     })),
+    posts: blogPosts.map((post) => ({
+      slug: post.slug,
+      issueNumber: post.issueNumber,
+      title: post.title,
+      description: post.description,
+      summary: post.summary,
+      author: post.author,
+      tags: post.tags,
+      publishedAt: post.publishedAt.toISOString(),
+      updatedAt: post.updatedAt.toISOString(),
+      body: post.body,
+    })),
     feedItems: feedRows.map((row) => ({
       ...row,
       publishedAt: row.publishedAt?.toISOString() ?? null,
@@ -105,6 +120,7 @@ export async function computePublicContentHash(db: Database): Promise<PublicCont
     counts: {
       tools: toolRows.length,
       topics: topicRows.length,
+      posts: blogPosts.length,
       feedItems: feedRows.length,
     },
   };

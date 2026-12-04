@@ -1,0 +1,366 @@
+/* Article figures, editorial flowchart plates, and structured reference lists */
+
+.article-body > .article-figure,
+.article-body > .article-diagram {
+  max-width: none;
+  margin-block: 1.75rem;
+}
+
+.article-figure__frame {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.article-figure__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.article-figure__caption {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+/* Flowchart plate container: square frame, registration crop marks, subtle dot-matrix bed */
+.article-diagram {
+  position: relative;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.article-diagram__canvas {
+  padding: 1.5rem;
+}
+
+/* Pipeline layout: compact input bar -> side-by-side core stages -> compact output bar */
+.article-pipeline {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.article-flow__terminal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  padding: 0.7rem 1rem;
+}
+
+.article-flow__badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+}
+
+.article-flow__badge--in {
+  background: var(--seal);
+  color: var(--paper);
+}
+
+.article-flow__terminal-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.article-flow__terminal-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.article-pipeline__stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.article-pipeline__stage-item {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.article-pipeline__stage-item + .article-pipeline__stage-item {
+  margin-top: 0;
+}
+
+/* Standard linear flow layout */
+.article-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.article-flow--lr {
+  flex-direction: row;
+}
+
+.article-flow--td {
+  flex-direction: column;
+}
+
+.article-flow__step {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.article-flow--lr > .article-flow__step {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.article-flow--td > .article-flow__step {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.article-flow__step + .article-flow__step {
+  margin-top: 0;
+}
+
+/* Node & stage card typography */
+.article-flow__node {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.article-flow__node--stage {
+  border-color: var(--ink);
+  border-top: 2px solid var(--seal);
+}
+
+.article-flow__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.article-flow__num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-flow__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.article-flow__desc-list {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.article-flow__desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.article-flow__specs {
+  margin: 0.85rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.article-flow__spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.article-flow__spec-row dt {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+
+.article-flow__spec-row dd {
+  margin: 0;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* Directional SVG connectors */
+.article-flow__connector {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--seal);
+}
+
+.article-flow__connector--lr {
+  flex-direction: column;
+  padding-inline: 0.45rem;
+}
+
+.article-flow__connector--td {
+  flex-direction: row;
+  padding-block: 0.25rem;
+}
+
+.article-flow__connector--lr .article-flow__arrow--v {
+  display: none;
+}
+
+.article-flow__connector--td .article-flow__arrow--h {
+  display: none;
+}
+
+.article-flow__edge-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+/* Structured reference list and inline citation markers */
+.article-body a.article-cite {
+  margin-left: 0.15em;
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  line-height: 1;
+  vertical-align: super;
+  text-decoration: none;
+  color: var(--seal);
+}
+
+.article-body a.article-cite:hover {
+  text-decoration: underline;
+}
+
+.article-body p.article-refs-heading {
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.article-body ul.article-refs {
+  list-style: none;
+  margin-top: 0.75rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.article-body li.article-ref {
+  margin-top: 0;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--vc-nav-height, 72px) + 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.article-ref__num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-body a.article-ref__link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.article-body a.article-ref__link:hover {
+  color: var(--seal);
+  text-decoration: underline;
+}
+
+.article-ref__url {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .article-diagram__canvas {
+    padding: 1rem;
+  }
+
+  .article-pipeline__stages,
+  .article-flow--lr {
+    flex-direction: column;
+  }
+
+  .article-pipeline__stage-item,
+  .article-flow--lr > .article-flow__step {
+    flex-direction: column;
+  }
+
+  .article-flow__connector--lr {
+    flex-direction: row;
+    padding: 0.25rem 0;
+  }
+
+  .article-flow__connector--lr .article-flow__arrow--h {
+    display: none;
+  }
+
+  .article-flow__connector--lr .article-flow__arrow--v {
+    display: block;
+  }
+}

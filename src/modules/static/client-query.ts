@@ -1,12 +1,15 @@
+import type { BlogPostSummary } from "@/modules/blog/parse";
 import { PAGE_SIZE, SEARCH_LIMITS } from "@/modules/content/contracts";
 import type { FeedFilters, SearchFilters, ToolFilters } from "@/modules/content/filters";
 import type { FeedItemListItem, SearchResults, ToolListItem, TopicListItem } from "@/modules/content/queries";
 import { MAX_QUERY_TOKENS, tokenize } from "@/modules/search/tokenize";
 
 import {
+  toBlogPostSummary,
   toFeedListItem,
   toToolListItem,
   toTopicListItem,
+  type StaticBlogRecord,
   type StaticFeedRecord,
   type StaticToolRecord,
   type StaticTopicRecord,
@@ -142,6 +145,7 @@ export function searchStaticSite(
   data: {
     tools: readonly StaticToolRecord[];
     topics: readonly StaticTopicRecord[];
+    posts?: readonly StaticBlogRecord[];
     feed: readonly StaticFeedRecord[];
   },
   filters: SearchFilters,
@@ -149,7 +153,7 @@ export function searchStaticSite(
 ): SearchResults {
   const tokens = parseClientTokens(filters.q);
   if (tokens.length === 0) {
-    return { query: filters.q, tools: [], topics: [], items: [], itemTotal: 0 };
+    return { query: filters.q, tools: [], topics: [], posts: [], items: [], itemTotal: 0 };
   }
 
   const matchedTools: ToolListItem[] = data.tools
@@ -171,6 +175,18 @@ export function searchStaticSite(
     .slice(0, SEARCH_LIMITS.topics)
     .map(({ record }) => toTopicListItem(record));
 
+  const matchedPosts: BlogPostSummary[] = (data.posts ?? [])
+    .map((record) => ({ record, score: scoreStaticRecord(record, tokens) }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        compareIsoDateDesc(a.record.publishedAt, b.record.publishedAt) ||
+        a.record.slug.localeCompare(b.record.slug),
+    )
+    .slice(0, SEARCH_LIMITS.posts)
+    .map(({ record }) => toBlogPostSummary(record));
+
   const matchedFeed = data.feed
     .map((record) => ({ record, score: scoreStaticRecord(record, tokens) }))
     .filter((entry) => entry.score > 0)
@@ -188,6 +204,7 @@ export function searchStaticSite(
     query: filters.q,
     tools: matchedTools,
     topics: matchedTopics,
+    posts: matchedPosts,
     items: pageFeed,
     itemTotal: matchedFeed.length,
   };

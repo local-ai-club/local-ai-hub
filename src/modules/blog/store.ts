@@ -1,0 +1,111 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { MAX_QUERY_TOKENS, tokenize } from "@/modules/search/tokenize";
+
+import { parseBlogPostSource, type BlogPost, type BlogPostSummary } from "./parse";
+
+export function toBlogSummary(post: BlogPost): BlogPostSummary {
+  const { body: _body, ...summary } = post;
+  void _body;
+  return summary;
+}
+
+export function scoreBlogRecord(
+  record: { searchTitle: string; searchBody: string },
+  queryTokens: string[],
+): number {
+  if (queryTokens.length === 0) return 0;
+  const titleWords = record.searchTitle ? record.searchTitle.split(" ") : [];
+  const bodyWords = record.searchBody ? record.searchBody.split(" ") : [];
+
+  let titleHits = 0;
+  let anyHits = 0;
+  for (const token of queryTokens) {
+    if (titleWords.some((word) => word.startsWith(token))) {
+      titleHits += 1;
+      anyHits += 1;
+      continue;
+    }
+    if (bodyWords.some((word) => word.startsWith(token))) {
+      anyHits += 1;
+    }
+  }
+  return anyHits === 0 ? 0 : titleHits * 2 + anyHits;
+}
+
+export async function readAllBlogPosts(): Promise<BlogPost[]> {
+  let entries;
+  try {
+    entries = await readdir(path.join(process.cwd(), "content", "blog"), { withFileTypes: true });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+
+  const parsed = await Promise.all(
+    entries.map(async (entry) => {
+      if (entry.isDirectory()) {
+        const filePath = path.join(process.cwd(), "content", "blog", entry.name, "index.md");
+        try {
+          const source = await readFile(filePath, "utf8");
+          return parseBlogPostSource(source, entry.name);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+          throw error;
+        }
+      }
+      if (entry.isFile() && entry.name.endsWith(".md")) {
+        const slug = entry.name.slice(0, -3);
+        const source = await readFile(path.join(process.cwd(), "content", "blog", entry.name), "utf8");
+        return parseBlogPostSource(source, slug);
+      }
+      return null;
+    }),
+  );
+
+  const published = parsed
+    .filter((item): item is NonNullable<typeof item> => item !== null && !item.draft)
+    .sort((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime() || a.slug.localeCompare(b.slug));
+
+  const seen = new Set<string>();
+  const numbered: BlogPost[] = published.map((post, index) => {
+    if (seen.has(post.slug)) {
+      throw new Error(`博客 slug 重复：${post.slug}`);
+    }
+    seen.add(post.slug);
+    return {
+      slug: post.slug,
+      issueNumber: index + 1,
+      title: post.title,
+      description: post.description,
+      summary: post.summary,
+      author: post.author,
+      tags: post.tags,
+      publishedAt: post.publishedAt,
+      updatedAt: post.updatedAt,
+      readingMinutes: post.readingMinutes,
+      searchTitle: post.searchTitle,
+      searchBody: post.searchBody,
+      body: post.body,
+    };
+  });
+
+  return numbered.reverse();
+}
+
+export function matchBlogPosts(posts: readonly BlogPostSummary[], query: string, limit = 8): BlogPostSummary[] {
+  const tokens = [...new Set(tokenize(query))].slice(0, MAX_QUERY_TOKENS);
+  if (tokens.length === 0) return [];
+  return posts
+    .map((post) => ({ post, score: scoreBlogRecord(post, tokens) }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.post.publishedAt.getTime() - a.post.publishedAt.getTime() ||
+        a.post.slug.localeCompare(b.post.slug),
+    )
+    .slice(0, limit)
+    .map(({ post }) => post);
+}

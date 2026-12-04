@@ -1,0 +1,138 @@
+import { access } from "node:fs/promises";
+import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { TopicMarkdown } from "@/components/ui/markdown";
+import { parseMermaidFlowchart } from "@/components/ui/mermaid-diagram";
+import { formatIssueNumber, parseBlogPostSource } from "@/modules/blog/parse";
+import { renderBlogRssXml } from "@/modules/blog/rss";
+import { matchBlogPosts, readAllBlogPosts, toBlogSummary } from "@/modules/blog/store";
+import { searchStaticSite } from "@/modules/static/client-query";
+import type { StaticBlogRecord } from "@/modules/static/types";
+
+describe("blog module", () => {
+  it("正确读取站点真实博客文章，并确保正文引用的本地配图存在", async () => {
+    const posts = await readAllBlogPosts();
+    expect(posts.length).toBeGreaterThanOrEqual(1);
+
+    const post = posts.find((item) => item.slug === "local-ai-hardware-math");
+    expect(post).toBeDefined();
+    expect(post!.issueNumber).toBe(1);
+    expect(formatIssueNumber(post!.issueNumber)).toBe("NO.01");
+    expect(post!.author).toBe("guoxudong");
+    expect(post!.readingMinutes).toBeGreaterThanOrEqual(4);
+    expect(post!.tags).toContain("KV Cache");
+
+    const imageRefs = [...post!.body.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]!);
+    expect(imageRefs).toEqual(["hf-gguf-files-annotated.png", "hf-config-json-annotated.png"]);
+
+    for (const relPath of imageRefs) {
+      const fullPath = path.join(process.cwd(), "public", "blog", post!.slug, relPath);
+      await expect(access(fullPath)).resolves.toBeUndefined();
+    }
+  });
+
+  it("兼容 Hugo front matter 字段并拒绝不合法元数据", () => {
+    const parsed = parseBlogPostSource(
+      `---
+title: "测试文章"
+description: "这是一篇用于验证 front matter 解析边界的测试文章摘要。"
+authors: ["tester"]
+tags: ["LLM", "GGUF"]
+date: 2026-12-01T10:00:00+08:00
+lastmod: 2026-12-02T10:00:00+08:00
+draft: true
+---
+
+${"正文内容测试。".repeat(25)}
+`,
+      "sample-post",
+    );
+    expect(parsed.slug).toBe("sample-post");
+    expect(parsed.author).toBe("tester");
+    expect(parsed.draft).toBe(true);
+    expect(parsed.updatedAt.toISOString()).toBe(new Date("2026-12-02T10:00:00+08:00").toISOString());
+
+    expect(() =>
+      parseBlogPostSource(
+        `---
+title: "缺少日期"
+summary: "这是一篇缺少日期字段的文章摘要内容。"
+---
+
+${"正文内容测试。".repeat(25)}
+`,
+        "broken",
+      ),
+    ).toThrow(/元数据不合法/);
+  });
+
+  it("生成独立博客 RSS 订阅源 /blog/feed.xml", async () => {
+    const posts = await readAllBlogPosts();
+    const xml = renderBlogRssXml(posts, "https://local-ai.guoxudong.io");
+
+    expect(xml).toContain('<rss version="2.0"');
+    expect(xml).toContain("https://local-ai.guoxudong.io/blog/feed.xml");
+    expect(xml).toContain("https://local-ai.guoxudong.io/blog/local-ai-hardware-math");
+    expect(xml).toContain("<dc:creator>guoxudong</dc:creator>");
+    expect(xml).toContain("<category>KV Cache</category>");
+  });
+
+  it("在动态与静态搜索中均能检索到博客文章", async () => {
+    const posts = await readAllBlogPosts();
+    const summaries = posts.map(toBlogSummary);
+
+    const dynamicHits = matchBlogPosts(summaries, "KV Cache");
+    expect(dynamicHits.some((item) => item.slug === "local-ai-hardware-math")).toBe(true);
+
+    const staticRecords: StaticBlogRecord[] = summaries.map((post) => ({
+      ...post,
+      publishedAt: post.publishedAt.toISOString(),
+      updatedAt: post.updatedAt.toISOString(),
+    }));
+    const staticResult = searchStaticSite(
+      { tools: [], topics: [], posts: staticRecords, feed: [] },
+      { q: "显存", page: 1 },
+    );
+    expect(staticResult.posts.some((item) => item.slug === "local-ai-hardware-math")).toBe(true);
+  });
+
+  it("解析文章中的 Mermaid flowchart 流程图并在不支持语法时安全降级", () => {
+    const chart = parseMermaidFlowchart(`flowchart LR
+    Input["输入长 Prompt\\n(系统提示词 + 工具定义 + 代码)"] --> Prefill["1. Prefill（预填充）\\n一次性并行读完所有输入\\n瓶颈：GPU 算力 (TFLOPS)\\n体感：TTFT (首字延迟)"]
+    Prefill --> Decode["2. Decode（解码）\\n一个接一个往外蹦字\\n瓶颈：内存带宽 (GB/s)\\n体感：tokens/s (吐字速度)"]
+    Decode --> Output["流式输出回复"]`);
+
+    expect(chart).not.toBeNull();
+    expect(chart!.direction).toBe("LR");
+    expect(chart!.nodes.map((node) => node.id)).toEqual(["Input", "Prefill", "Decode", "Output"]);
+    expect(chart!.nodes[1]!.lines).toHaveLength(4);
+    expect(chart!.edges).toHaveLength(3);
+
+    expect(parseMermaidFlowchart("sequenceDiagram\nA->>B: hello")).toBeNull();
+  });
+
+  it("渲染文章正文时自动拆分参考链接列表、生成行内角标与配图图注", async () => {
+    const posts = await readAllBlogPosts();
+    const post = posts.find((item) => item.slug === "local-ai-hardware-math")!;
+    const html = renderToStaticMarkup(
+      createElement(TopicMarkdown, {
+        markdown: post.body,
+        assetBasePath: `/blog/${post.slug}`,
+      }),
+    );
+
+    expect(html).toContain('class="article-refs-heading"');
+    expect(html).toContain('class="article-refs"');
+    expect(html).toContain('id="ref-1"');
+    expect(html).toContain('id="ref-6"');
+    expect(html).toContain('class="article-ref__num">[1]</span>');
+    expect(html).toContain('href="#ref-1"');
+    expect(html).toContain('class="article-cite"');
+    expect(html).toContain('src="/blog/local-ai-hardware-math/hf-gguf-files-annotated.png"');
+    expect(html).toContain('class="article-diagram"');
+    expect(html).not.toContain('node="[object Object]"');
+  });
+});

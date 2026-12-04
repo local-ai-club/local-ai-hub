@@ -5,12 +5,16 @@ import { asc, desc, eq } from "drizzle-orm";
 import { feedItems, sources, tools, topics, type Database } from "@/db";
 import { SECURITY_HEADERS } from "@/lib/security-headers";
 import { SITE_URL } from "@/lib/site";
+import { renderBlogRssXml } from "@/modules/blog/rss";
+import { readAllBlogPosts } from "@/modules/blog/store";
 import type { FeedFacets, ToolFacets } from "@/modules/content/queries";
 import { escapeXml, renderRssXml } from "@/modules/content/rss";
 import { approvedItem, newestFirst, publishedTool, starsFirst, verifiedFirst } from "@/modules/search/search-queries";
 
 import { computePublicContentHash } from "./public-hash";
 import type {
+  StaticBlogPayload,
+  StaticBlogRecord,
   StaticFeedPayload,
   StaticFeedRecord,
   StaticSiteMeta,
@@ -24,17 +28,24 @@ export function renderStaticFeedXml(items: StaticFeedRecord[], siteUrl: string):
   return renderRssXml(items, siteUrl);
 }
 
+export function renderStaticBlogFeedXml(posts: StaticBlogRecord[], siteUrl: string): string {
+  return renderBlogRssXml(posts, siteUrl);
+}
+
 export function renderStaticSitemapXml(
   entries: {
     tools: Array<{ slug: string; updatedAt: Date }>;
     topics: Array<{ slug: string; updatedAt: Date }>;
+    posts?: Array<{ slug: string; updatedAt: Date }>;
   },
   siteUrl: string,
 ): string {
+  const posts = entries.posts ?? [];
   const urls: Array<{ loc: string; lastmod?: string; changefreq: string; priority: string }> = [
     { loc: `${siteUrl}/`, changefreq: "daily", priority: "1.0" },
     { loc: `${siteUrl}/directory`, changefreq: "daily", priority: "0.9" },
     { loc: `${siteUrl}/topics`, changefreq: "weekly", priority: "0.9" },
+    { loc: `${siteUrl}/blog`, changefreq: "weekly", priority: "0.9" },
     { loc: `${siteUrl}/feed`, changefreq: "daily", priority: "0.8" },
     { loc: `${siteUrl}/about`, changefreq: "monthly", priority: "0.4" },
     ...entries.tools.map((tool) => ({
@@ -48,6 +59,12 @@ export function renderStaticSitemapXml(
       lastmod: topic.updatedAt.toISOString(),
       changefreq: "weekly",
       priority: "0.7",
+    })),
+    ...posts.map((post) => ({
+      loc: `${siteUrl}/blog/${post.slug}`,
+      lastmod: post.updatedAt.toISOString(),
+      changefreq: "weekly",
+      priority: "0.8",
     })),
   ];
 
@@ -104,6 +121,10 @@ export function renderCloudflareHeaders(noindex = false): string {
     "  Content-Type: application/rss+xml; charset=utf-8",
     "  Cache-Control: public, max-age=300",
     "",
+    "/blog/feed.xml",
+    "  Content-Type: application/rss+xml; charset=utf-8",
+    "  Cache-Control: public, max-age=300",
+    "",
   ].join("\n");
 }
 
@@ -111,6 +132,7 @@ export interface ExportStaticResult {
   meta: StaticSiteMeta;
   toolSlugs: string[];
   topicSlugs: string[];
+  blogSlugs: string[];
 }
 
 export async function exportStaticArtifacts(
@@ -120,7 +142,7 @@ export async function exportStaticArtifacts(
   options: { noindex?: boolean } = {},
 ): Promise<ExportStaticResult> {
   const noindex = options.noindex ?? process.env.STATIC_NOINDEX === "1";
-  const [toolRows, topicRows, feedRows, fingerprint] = await Promise.all([
+  const [toolRows, topicRows, blogPosts, feedRows, fingerprint] = await Promise.all([
     db
       .select({
         slug: tools.slug,
@@ -157,6 +179,7 @@ export async function exportStaticArtifacts(
       .from(topics)
       .where(eq(topics.published, true))
       .orderBy(asc(topics.sortOrder), asc(topics.id)),
+    readAllBlogPosts(),
     db
       .select({
         id: feedItems.id,
@@ -264,12 +287,28 @@ export async function exportStaticArtifacts(
 
   const topicNames = Object.fromEntries(staticTopics.map((topic) => [topic.slug, topic.name]));
 
+  const staticBlog: StaticBlogRecord[] = blogPosts.map((post) => ({
+    slug: post.slug,
+    issueNumber: post.issueNumber,
+    title: post.title,
+    description: post.description,
+    summary: post.summary,
+    author: post.author,
+    tags: post.tags,
+    publishedAt: post.publishedAt.toISOString(),
+    updatedAt: post.updatedAt.toISOString(),
+    readingMinutes: post.readingMinutes,
+    searchTitle: post.searchTitle,
+    searchBody: post.searchBody,
+  }));
+
   const toolsPayload: StaticToolsPayload = {
     tools: staticTools,
     facets: toolFacets,
     topics: staticTopics.map((topic) => ({ slug: topic.slug, name: topic.name })),
   };
   const topicsPayload: StaticTopicsPayload = { topics: staticTopics };
+  const blogPayload: StaticBlogPayload = { posts: staticBlog };
   const feedPayload: StaticFeedPayload = {
     items: staticFeed,
     facets: feedFacets,
@@ -282,20 +321,24 @@ export async function exportStaticArtifacts(
   };
 
   const dataDir = path.join(publicDir, "data");
-  await mkdir(dataDir, { recursive: true });
+  const blogPublicDir = path.join(publicDir, "blog");
+  await Promise.all([mkdir(dataDir, { recursive: true }), mkdir(blogPublicDir, { recursive: true })]);
 
   await Promise.all([
     writeFile(path.join(dataDir, "tools.json"), JSON.stringify(toolsPayload), "utf8"),
     writeFile(path.join(dataDir, "topics.json"), JSON.stringify(topicsPayload), "utf8"),
+    writeFile(path.join(dataDir, "blog.json"), JSON.stringify(blogPayload), "utf8"),
     writeFile(path.join(dataDir, "feed.json"), JSON.stringify(feedPayload), "utf8"),
     writeFile(path.join(dataDir, "meta.json"), JSON.stringify(meta, null, 2), "utf8"),
     writeFile(path.join(publicDir, "feed.xml"), renderStaticFeedXml(staticFeed, siteUrl), "utf8"),
+    writeFile(path.join(blogPublicDir, "feed.xml"), renderStaticBlogFeedXml(staticBlog, siteUrl), "utf8"),
     writeFile(
       path.join(publicDir, "sitemap.xml"),
       renderStaticSitemapXml(
         {
           tools: toolRows.map((row) => ({ slug: row.slug, updatedAt: row.updatedAt })),
           topics: topicRows.map((row) => ({ slug: row.slug, updatedAt: row.updatedAt })),
+          posts: blogPosts.map((post) => ({ slug: post.slug, updatedAt: post.updatedAt })),
         },
         siteUrl,
       ),
@@ -309,5 +352,6 @@ export async function exportStaticArtifacts(
     meta,
     toolSlugs: staticTools.map((tool) => tool.slug),
     topicSlugs: staticTopics.map((topic) => topic.slug),
+    blogSlugs: staticBlog.map((post) => post.slug),
   };
 }

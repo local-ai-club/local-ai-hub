@@ -63,6 +63,9 @@ export function HardwareFeatureStack() {
             <Link href="/topics/hardware-guide" className="v-btn v-btn--line">
               阅读完整硬件选型指南
             </Link>
+            <Link href="/blog/local-ai-hardware-math" className="v-text-link">
+              原创博客：从 Hugging Face 算清显存与带宽
+            </Link>
           </div>
         </div>
 
