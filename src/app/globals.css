@@ -30,6 +30,10 @@
   --red: #a32b22;
   --red-tint: #f5ddd9;
   --selection: #dcddf3;
+  --floating-bar: rgba(255, 255, 255, 0.78);
+  --floating-shadow: 0 10px 28px -10px color-mix(in oklab, var(--ink) 12%, transparent),
+    0 1px 0 color-mix(in oklab, var(--ink) 6%, transparent);
+  --sheet-shadow: 0 -12px 32px -10px color-mix(in oklab, var(--ink) 14%, transparent);
   color-scheme: light;
 }
 
@@ -52,6 +56,10 @@
   --red: #f0968c;
   --red-tint: #3c211e;
   --selection: #33356b;
+  --floating-bar: color-mix(in oklab, var(--paper) 82%, transparent);
+  --floating-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45),
+    0 1px 0 color-mix(in oklab, var(--ink) 8%, transparent);
+  --sheet-shadow: 0 -14px 36px -10px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -162,6 +170,12 @@
     background: var(--rule-strong);
     border: 3px solid var(--paper);
     border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -278,17 +292,11 @@ dfn {
   max-width: none;
 }
 
-/* 锚点滚动偏移需避开吸顶顶栏（宽屏再叠加小目录高度）。 */
+/* 锚点滚动偏移需避开浮现后的固定顶栏（72px + 24px 留白）。 */
 .article-body h2,
-.article-body h3 {
-  scroll-margin-top: 4.5rem;
-}
-
-@media (min-width: 64rem) {
-  .article-body h2,
-  .article-body h3 {
-    scroll-margin-top: 7.75rem;
-  }
+.article-body h3,
+.article-body h4 {
+  scroll-margin-top: calc(var(--vc-nav-height, 72px) + 24px);
 }
 
 .article-body > * + * {

@@ -1,94 +1,289 @@
 import Link from "next/link";
-import { Rss } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowUpRight, FolderGit2, MessageSquareWarning, Rss } from "lucide-react";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 
-import { SectionHeading } from "@/components/ui/section-heading";
+import "./about.css";
+import "./about-sections.css";
+import { AboutMotionController } from "@/components/about/about-motion";
+import { AboutSeal } from "@/components/about/about-seal";
+import { QualitySignalShowcase, type QualityStageItem } from "@/components/about/signal-filter-canvas";
+import { CropMarks } from "@/components/ui/crop-marks";
+import { asRoute } from "@/lib/routes";
 import { SITE, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     title: "关于本站",
-    description: "这个站是什么、内容从哪里来、质量是怎么保证的，以及它不做什么。",
+    description: "Local AI Club 关注本地与自托管 AI：这里收录什么、如何核实事实，以及明确不做什么。",
     alternates: { canonical: "/about" },
   };
 }
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <SectionHeading title={title} />
-      <div className="mt-4 space-y-3 text-[15px] leading-[1.85]">{children}</div>
-    </section>
-  );
-}
+const PILLAR_BANDS = [
+  {
+    index: "01",
+    href: "/directory",
+    title: "工具目录",
+    description:
+      "收录推理引擎、聊天客户端、本地知识库、编程助手、图像与语音等应用，支持按分类、平台、算力门槛、收费方式与开源状态筛选。",
+  },
+  {
+    index: "02",
+    href: "/topics",
+    title: "技术方案",
+    description:
+      "用长文与对比表讲清各条路线的取舍，涵盖新手入门、推理引擎、量化格式、硬件选型、本地知识库、编程 Agent、图像生成与语音。",
+  },
+  {
+    index: "03",
+    href: "/feed",
+    title: "最新动态",
+    description:
+      "持续跟进官方博客、版本发布、论文与社区讨论，支持按专题、来源和类型筛选，并提供 RSS 订阅。",
+  },
+] as const;
+
+const QUALITY_STAGES: readonly QualityStageItem[] = [
+  {
+    index: "01",
+    name: "固定来源跟进",
+    gateLabel: "来源筛选",
+    desc: "动态仅从持续维护的来源池定时获取，不在全网漫无目的地抓取资讯。",
+  },
+  {
+    index: "02",
+    name: "分级发布与整理",
+    gateLabel: "审核归类",
+    desc: "少数官方核心渠道的更新直接发布；其余内容经筛选核对后上线，补充中文标题与导读并归入对应专题。",
+  },
+  {
+    index: "03",
+    name: "标明核实日期与出处",
+    gateLabel: "回链呈现",
+    desc: "每个工具条目均标注对照官方资料核对的日期。项目信息会随版本变化，详情页始终保留官网、仓库与文档链接，以原文为准。",
+  },
+];
+
+const INCLUSION_GATES = [
+  {
+    index: "01",
+    title: "仅限本地或自托管",
+    desc: "项目须直接服务于在本地设备或自托管环境运行 AI，纯云端服务不收。",
+  },
+  {
+    index: "02",
+    title: "保持活跃维护",
+    desc: "仍有持续提交或版本发布，不收录长期停更或无人维护的项目。",
+  },
+  {
+    index: "03",
+    title: "事实可查证",
+    desc: "许可证、支持平台与核心定位都能对照官网、仓库或官方文档确认。",
+  },
+  {
+    index: "04",
+    title: "同类择优",
+    desc: "按实际可用性与维护质量取舍，不为扩充条目数凑量。",
+  },
+] as const;
+
+const REFUSALS = [
+  {
+    index: "01",
+    title: "不搬运原文",
+    desc: "站内只提供中文导览与对比，原文与项目资料始终保留在官方出处。",
+  },
+  {
+    index: "02",
+    title: "不做跑分排名",
+    desc: "不同硬件与场景各有取舍，差异写在对比表里，结论留给读者判断。",
+  },
+  {
+    index: "03",
+    title: "不发无据数字",
+    desc: "显存门槛、上下文与授权条款均以官方文档为准，不凭印象估数。",
+  },
+  {
+    index: "04",
+    title: "不追短期传闻",
+    desc: "不为制造热度反复转载未经验证的消息，把版面留给可复现的本地实践。",
+  },
+] as const;
+
+const EXIT_CHANNELS = [
+  {
+    href: "/feed.xml",
+    name: "RSS 订阅",
+    desc: "订阅站内已发布的全部动态",
+    icon: Rss,
+    external: false,
+  },
+  {
+    href: SITE.issuesUrl,
+    name: "GitHub Issues",
+    desc: "提交条目勘误、硬件实测或专题建议",
+    icon: MessageSquareWarning,
+    external: true,
+  },
+  {
+    href: SITE.repoUrl,
+    name: "开源仓库",
+    desc: "查看站点源码与维护记录",
+    icon: FolderGit2,
+    external: true,
+  },
+] as const;
 
 export default function AboutPage() {
   return (
-    <div className="page-container py-10 lg:py-14">
-      <div className="max-w-[44rem] space-y-12">
-        <header>
-          <h1 className="font-display text-[36px] leading-[1.15] font-semibold tracking-[-0.02em]">关于本站</h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-2">
-            {SITE.name} 只关注一件事：在自己的设备上运行 AI 模型。这里把三样东西放在一处：可以挑选的工具、讲清取舍的技术方案、经白名单规则或审核后发布的动态。
-          </p>
-        </header>
+    <div className="ab-page">
+      <AboutMotionController />
 
-        <Block title="这里有什么">
-          <p>
-            <Link href="/directory" className="text-seal hover:underline">
-              工具目录
-            </Link>
-            收录推理引擎、聊天客户端、知识库、编程助手、图像生成、语音等分类下的应用，可以按分类、平台、算力门槛、收费模式、是否开源和所属专题筛选。
-          </p>
-          <p>
-            <Link href="/topics" className="text-seal hover:underline">
-              技术方案
-            </Link>
-            用长文和对比表讲清一条路线上的取舍，比如推理引擎怎么选、量化格式怎么看、按自己的硬件该怎么选型。
-          </p>
-          <p>
-            <Link href="/feed" className="text-seal hover:underline">
-              动态
-            </Link>
-            汇集版本发布、博客文章、论文和社区讨论，可以按专题、来源和类型筛选。
-          </p>
-        </Block>
+      <header data-header-banner className="ab-hero">
+        <div className="ab-hero__copy">
+          <h1 className="ab-hero__title">
+            <span className="ab-hero__line">
+              <span className="ab-hero__line-inner">把 AI 跑在自己的设备上，</span>
+            </span>
+            <span className="ab-hero__line">
+              <span className="ab-hero__line-inner ab-hero__line-inner--accent">
+                把选型依据摊在台面上。
+              </span>
+            </span>
+          </h1>
 
-        <Block title="质量是怎么保证的">
-          <p>内容只来自一份来源白名单，由程序定时抓取，不会漫无目的地从整个互联网上收集。</p>
-          <p>
-            少数官方来源（Ollama 博客与版本发布、vLLM 版本发布、Qwen 与 LM Studio 官方博客）的相关内容会直接发布，其余来源的内容都要经过审核。审核时可以改写中文标题和导读、归到对应专题，不合适的直接拒绝。
+          <p className="ab-hero__lead">
+            {SITE.name} 只关注本地与自托管 AI。站内收敛为三块内容：可按条件筛选的工具目录、讲清取舍的技术方案，以及持续跟进的一线动态。
           </p>
-          <p>每个工具条目都标注了核实日期。信息会过时，所以详情页总是给出官网、仓库和文档的链接，以原文为准。</p>
-        </Block>
+        </div>
 
-        <Block title="收录标准">
-          <ul className="list-disc space-y-2 pl-5">
-            <li>与在本地或自托管环境运行 AI 直接相关。纯云端服务不收。</li>
-            <li>仍在维护：近半年内有提交或发版。</li>
-            <li>事实可以核实：许可证、支持的平台、当前定位都能在官方渠道查到。</li>
-            <li>同类工具择优，不为了数量凑条目。</li>
+        <div className="ab-hero__seal-wrap" aria-hidden="true">
+          <CropMarks />
+          <AboutSeal className="ab-seal" />
+        </div>
+      </header>
+
+      <section className="ab-chapter" aria-labelledby="ab-pillars-heading" data-reveal="">
+        <div className="ab-chapter__head">
+          <h2 id="ab-pillars-heading" className="ab-chapter__title">
+            这里有什么
+          </h2>
+          <span className="ab-chapter__note">站内结构</span>
+        </div>
+
+        <ol className="ab-bands">
+          {PILLAR_BANDS.map((band, idx) => (
+            <li
+              key={band.href}
+              className="ab-bands__item"
+              data-reveal="stagger"
+              style={{ "--stagger": idx } as CSSProperties}
+            >
+              <Link href={asRoute(band.href)} className="ab-band">
+                <span className="ab-band__num">{band.index}</span>
+                <h3 className="ab-band__title">{band.title}</h3>
+                <p className="ab-band__desc">{band.description}</p>
+                <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" className="ab-band__arrow" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="ab-chapter ab-chapter--ruled" aria-labelledby="ab-quality-heading" data-reveal="">
+        <QualitySignalShowcase stages={QUALITY_STAGES} />
+      </section>
+
+      <section className="ab-chapter" aria-label="收录标准与不做事项" data-reveal="">
+        <div className="ab-polarity">
+          <CropMarks />
+
+          <div className="ab-polarity__pane ab-polarity__pane--in" data-reveal="pane">
+            <div className="ab-polarity__head">
+              <h2 className="ab-polarity__title">收录标准</h2>
+              <span className="ab-polarity__tag">收录门槛</span>
+            </div>
+            <ol className="ab-polarity__list">
+              {INCLUSION_GATES.map((item) => (
+                <li key={item.index} className="ab-polarity__row">
+                  <span className="ab-polarity__num">{item.index}</span>
+                  <div>
+                    <h3 className="ab-polarity__item-title">{item.title}</h3>
+                    <p className="ab-polarity__item-desc">{item.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div
+            className="ab-polarity__pane ab-polarity__pane--out"
+            data-reveal="pane"
+            style={{ "--stagger": 1 } as CSSProperties}
+          >
+            <div className="ab-polarity__head">
+              <h2 className="ab-polarity__title">这个站不做什么</h2>
+              <span className="ab-polarity__tag">边界声明</span>
+            </div>
+            <ol className="ab-polarity__list">
+              {REFUSALS.map((item) => (
+                <li key={item.index} className="ab-polarity__row">
+                  <span className="ab-polarity__num">{item.index}</span>
+                  <div>
+                    <h3 className="ab-polarity__item-title">{item.title}</h3>
+                    <p className="ab-polarity__item-desc">{item.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="ab-chapter ab-chapter--ruled" aria-labelledby="ab-follow-heading" data-reveal="">
+        <div className="ab-close">
+          <div>
+            <h2 id="ab-follow-heading" className="ab-close__statement">
+              保持关注，欢迎反馈。
+            </h2>
+            <p className="ab-close__sub">
+              可以通过 RSS 持续跟进更新，或在 GitHub 提交条目勘误、硬件实测与新专题建议。
+            </p>
+          </div>
+
+          <ul className="ab-close__list">
+            {EXIT_CHANNELS.map((channel, idx) => {
+              const Icon = channel.icon;
+              return (
+                <li
+                  key={channel.href}
+                  data-reveal="stagger"
+                  style={{ "--stagger": idx } as CSSProperties}
+                >
+                  <a
+                    href={channel.href}
+                    target={channel.external ? "_blank" : undefined}
+                    rel={channel.external ? "noopener noreferrer" : undefined}
+                    className="ab-close__link"
+                  >
+                    <Icon size={15} strokeWidth={1.5} aria-hidden="true" className="ab-close__icon" />
+                    <span className="ab-close__name">{channel.name}</span>
+                    <span className="ab-close__desc">{channel.desc}</span>
+                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" className="ab-close__ext" />
+                    {channel.external ? (
+                      <span className="sr-only">（在新标签页打开）</span>
+                    ) : (
+                      <span className="sr-only">（RSS XML 订阅源）</span>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-        </Block>
-
-        <Block title="这个站不做什么">
-          <p>不搬运原文。每条内容只有一段中文导览和指向原文的链接。</p>
-          <p>不做跑分和排名。工具之间的差别写在对比表里，结论留给读者。</p>
-          <p>不发布没有核实过的数字。</p>
-        </Block>
-
-        <Block title="保持关注">
-          <p>
-            <a href="/feed.xml" className="inline-flex items-center gap-1.5 text-seal hover:underline">
-              <Rss className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              用 RSS 订阅全部已发布的动态
-            </a>
-            。站内没有账号系统，也不发送邮件。
-          </p>
-        </Block>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
