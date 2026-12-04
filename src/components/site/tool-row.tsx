@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ToolLogo } from "@/components/site/tool-logo";
 import { ListRow } from "@/components/ui/list-row";
 import { HARDWARE_LABELS, PLATFORM_LABELS, type Platform } from "@/modules/content/contracts";
 import type { ToolListItem } from "@/modules/content/queries";
@@ -43,6 +44,8 @@ export function ToolRow({ tool, compact = false }: { tool: ToolListItem; compact
     <ListRow
       href={`/tools/${tool.slug}`}
       title={tool.name}
+      size={compact ? "sm" : "md"}
+      media={<ToolLogo slug={tool.slug} name={tool.name} size={compact ? "sm" : "md"} />}
       folio={<ToolFolio tool={tool} mode={compact ? "short" : "full"} />}
     >
       {tool.tagline}

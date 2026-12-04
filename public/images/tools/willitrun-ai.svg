@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- Memory map mark: three 1 GB cells — weights (cobalt), KV cache (teal), free. -->
+  <rect x="6" y="12" width="14" height="40" rx="3" fill="#2b4be0"/>
+  <rect x="25" y="12" width="14" height="40" rx="3" fill="#0e8c7e"/>
+  <rect x="45.5" y="13.5" width="11" height="37" rx="2.5" fill="none" stroke="#7d848f" stroke-width="3"/>
+</svg>

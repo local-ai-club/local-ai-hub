@@ -7,6 +7,7 @@ import { buildDocsPageGroups } from "@/components/docs/build-docs-nav";
 import { DocsLayout } from "@/components/docs/docs-layout";
 import { FeedRow } from "@/components/site/feed-row";
 import { ReadingProgress } from "@/components/site/reading-progress";
+import { ToolLogo } from "@/components/site/tool-logo";
 import { ToolFolio } from "@/components/site/tool-row";
 import { ListRow } from "@/components/ui/list-row";
 import { TopicMarkdown } from "@/components/ui/markdown";
@@ -155,6 +156,7 @@ async function TopicBody({ params }: Pick<Props, "params">) {
                       size="sm"
                       href={`/tools/${tool.slug}`}
                       title={tool.name}
+                      media={<ToolLogo slug={tool.slug} name={tool.name} size="xs" />}
                       folio={<ToolFolio tool={tool} mode="short" />}
                     />
                   ))}
