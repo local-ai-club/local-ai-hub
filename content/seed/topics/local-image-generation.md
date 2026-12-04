@@ -2,148 +2,136 @@
 slug: local-image-generation
 name: 本地图像生成：工具链与模型选择
 kicker: 技术方案
-summary: 本地出图由哪些部件组成、显存花在哪里？对比 ComfyUI、Invoke、Draw Things 等工具，梳理 SDXL、FLUX、Qwen-Image 的许可证，按硬件和用途给出起点。
+summary: 讲清本地文生图的三大核心部件与显存开销来源，梳理 SDXL、FLUX 与 Qwen-Image 各版本的商用许可边界，对比 ComfyUI、Invoke、Draw Things 等工具并给出选型起点。
 updatedAt: "2026-11-27"
 ---
 
 ## 这篇解决什么问题
 
-第一次接触本地出图，卡住人的往往不是“装不上”，而是说法互相矛盾。有人说 8GB 显存就够，有人说要 24GB；有人推荐节点工作台，有人推荐一个填提示词的窗口；同属 FLUX 家族，有的版本能商用，有的不能。
+初次接触本地生图，最容易被互相冲突的经验贴绕晕：有人说 8 GB 显存足够，有人说至少 24 GB；有人推荐连线式节点工作台，有人推荐填词即出的单窗口应用；同样挂着 FLUX 名字的模型，有的允许直接商用，有的严禁商业用途。
 
-这篇只回答三件事：
+本文集中回答三个问题：
 
-- 一张图是怎么在本机生成的，显存主要花在哪些部件上。
-- 现在有哪些可以合法在本地使用的模型家族，各自的许可证说了什么。
-- 几类工具分别适合谁，你的硬件该从哪一个开始。
+- 一张图在本机是怎样算出来的，显存主要消耗在哪些部件上？
+- 主流开放权重模型家族各自的许可证怎么规定，哪些允许商用？
+- 节点工作台、画布应用、开发库与绘画插件分别适合谁，手头硬件该从哪款起步？
 
-文中涉及产品、模型、硬件的陈述，都对照过官方仓库、模型卡或文档，截止 2026-11-27。显存数字只写量级并附前提：同一个模型换一种精度、换一个工具，占用会差很多。
+注：文中显存数字均为带前提的量级参考——同一模型更换数值精度或推理工具后，实际显存占用可能相差一倍以上。
 
 ## 先弄清几个概念
 
 ### 出图要经过三个部件
 
-主流的文生图模型大多采用“潜空间扩散”的思路，一次生成分三步：
+当前主流文生图模型大多采用**潜空间扩散（Latent Diffusion）**架构，单次生成依次经过三个部件：
 
-1. **文本编码器**把提示词变成向量。它是一个语言模型，CLIP、T5 都常见。
-2. **去噪网络**从一张纯噪声出发，一步步减去噪声，得到一张压缩过的“潜图”。这一步计算量最大。它可能是 UNet（卷积网络），也可能是以 transformer 为主干的结构，FLUX 系列属于后者。
-3. **VAE**（变分自编码器，可以理解为解压器）把潜图还原成像素。
+1. **文本编码器（Text Encoder）**：将提示词编码为语义向量，常见组件包括 CLIP、T5 或多模态语言模型。
+2. **去噪网络（U-Net / DiT）**：从随机噪声出发逐步去噪，生成压缩后的“潜空间特征图（Latent）”。这一步承担了绝大部分计算量，早期模型多采用卷积 U-Net，FLUX 等新一代模型则改用 Transformer 主干（DiT）。
+3. **变分自编码器（VAE）**：在最后一步将低维潜图解码还原为最终像素图像。
 
-显存主要花在前两个部件的**权重**上，再加上每一步算出来的**中间结果**。以 SD 1.5 为例，潜图的边长是原图的八分之一，一张 512×512 的图对应 64×64 的潜图。去噪全程在潜图上做，只有最后 VAE 解码时才处理像素。
+显存大头消耗在前两个部件的**模型权重**以及推理过程中的**中间激活张量**上。以 SD 1.5 为例，潜图边长仅为原图的八分之一（`512×512` 像素对应 `64×64` 潜图），耗时的迭代去噪全程在低维潜图上完成，直到最后 VAE 解码才展开为完整分辨率像素。
 
-### 权重是大头，文本编码器也别忽略
+### 权重占大头，文本编码器也不可忽视
 
-去噪网络通常最占显存：FLUX.1 是 12B（120 亿）参数，FLUX.2 [dev] 是 32B，Qwen-Image 是 20B。权重体积的下限等于参数量乘以每个参数的字节数：16 位精度下每个参数 2 字节，FP8（8 位浮点格式）减半。
+去噪主干网络通常是显存消耗的第一大户：例如 FLUX.1 为 12B（120 亿参数），FLUX.2 [dev] 达 32B，Qwen-Image 为 20B。静态权重体积下限同样遵循 `参数量 × 每参数字节数`——16 位浮点（FP16 / BF16）每参数占 2 字节，换用 `FP8`（8 位浮点）体积即可减半。
 
-文本编码器有时同样可观。FLUX 3 Image Klein 的主网络是 5.6B，另配一个 Qwen3-VL-4B 文本编码器。FLUX 的文档还提醒，开启提示词改写功能会多加载一个 9B 模型。
+新一代模型配套的文本编码器体积同样可观：例如 FLUX 3 Image Klein 主干网络为 5.6B，却额外搭配了一个 `Qwen3-VL-4B` 文本编码器；若开启官方提示词改写（Prompt Upsampling）功能，还会再加载一个 9B 模型。
 
-### 分辨率和步数影响的不是同一件事
+### 分辨率与采样步数影响的不是同一件事
 
-分辨率主要影响**中间结果**和 VAE 解码。边长翻倍，像素量变成四倍。
+- **分辨率决定中间激活与解码峰值**：边长翻倍意味着像素面积变为四倍，中间特征图与最后一步 VAE 解码的瞬时显存占用都会明显抬升。
+- **采样步数主要决定生成耗时**：每增加一步，去噪网络就多迭代一轮；由于模型权重只驻留一份且每步中间结果算完即释放，调高步数几乎不推高峰值显存。不同模型的合理步数跨度很大——例如步数蒸馏模型 FLUX.1 [schnell] 仅需 1–4 步，FLUX 3 Image Klein 蒸馏版则常跑 16 步。
 
-步数影响的是**时间**。每多一步，去噪网络就多跑一遍；峰值显存变化不大，因为权重只加载一次，每一步的中间结果用完即释放。不同模型的步数差别很大：FLUX.1 [schnell] 是 1 到 4 步，FLUX 3 Image Klein 的蒸馏版（用少步数训练出来的版本）是 16 步。
+### “能下载”与“能商用”是两码事
 
-### “能下载”和“能商用”是两回事
+开放权重不等于无条件开源，同一模型家族内不同尺寸或分支的许可证往往截然不同：
 
-许可证写在各自的模型卡上，同一家族里不同版本常常不同：
+- **允许商用、附带可接受用途限制**：如 SD 1.5 的 `CreativeML OpenRAIL-M` 与 SDXL 的 `CreativeML Open RAIL++-M`，授予免版税商用与分发许可，但禁止特定违法有害用途并要求下游传递限制条款。
+- **标准宽松开源（Apache-2.0）**：如 FLUX.1 [schnell]、FLUX.2 [klein] 4B、Qwen-Image 系列与 Z-Image-Turbo。
+- **仅限非商业用途**：如 FLUX.1 [dev]、FLUX.2 [klein] 9B 与 FLUX.2 [dev]。
+- **设定营收门槛的社区许可**：如 FLUX 3 Image Klein 采用的 `FLUX Kommunity License` 允许年收入低于 500 万美元的主体将生成图像用于商业用途，但明确区分“产出物商用”与“商业微调（如代训商业 LoRA）或权重再分发”；SD 3.5 Large 的 `Stability Community License` 免费商用门槛则为年收入低于 100 万美元。
 
-- **允许商用、附带用途限制**：SD 1.5 的 CreativeML OpenRAIL-M，SDXL（Stable Diffusion XL）的 CreativeML Open RAIL++-M。两者授予永久、免版税的版权和专利许可，同时列出禁止用途，并要求下家一并遵守。
-- **Apache-2.0**：FLUX.1 [schnell]、FLUX.2 [klein] 4B、Qwen-Image 系列、Z-Image-Turbo。
-- **仅限非商业**：FLUX.1 [dev]、FLUX.2 [klein] 9B、FLUX.2 [dev]。
-- **带收入门槛**：FLUX 3 Image Klein 的 FLUX Kommunity License 允许年收入低于 500 万美元的用户把产出用于商业，但写明这不等同于允许商业微调（比如训练 LoRA，一种只训练少量附加参数的文件）或再分发；SD 3.5 Large 的 Stability Community License 门槛是年收入 100 万美元。
+主流图像模型的参数规模与许可边界如下（投产前请以对应模型卡最新文本为准）：
 
-下表是撰写时各模型卡上的内容，下载前请再看一眼。
-
-| 模型 | 参数量 | 许可证 | 商用 |
+| 模型 | 参数量 | 许可证 | 商用边界 |
 |---|---|---|---|
-| SD 1.5 | 未核实 | CreativeML OpenRAIL-M | 允许，附用途限制 |
-| SDXL 1.0 | 未核实 | CreativeML Open RAIL++-M | 允许，附用途限制 |
+| SD 1.5 | 未核实 | CreativeML OpenRAIL-M | 允许（附用途限制） |
+| SDXL 1.0 | 未核实 | CreativeML Open RAIL++-M | 允许（附用途限制） |
 | FLUX.1 [schnell] | 12B | Apache-2.0 | 允许 |
 | FLUX.1 [dev] | 12B | FLUX.1 [dev] Non-Commercial License | 不允许 |
 | FLUX.2 [klein] 4B | 4B | Apache-2.0 | 允许 |
 | FLUX.2 [klein] 9B | 9B | FLUX Non-Commercial License | 不允许 |
 | FLUX.2 [dev] | 32B | FLUX Non-Commercial License | 不允许 |
-| FLUX 3 Image Klein | 5.6B | FLUX Kommunity License | 年收入低于 500 万美元可 |
-| Qwen-Image、Qwen-Image-Edit | 20B | Apache-2.0 | 允许 |
+| FLUX 3 Image Klein | 5.6B | FLUX Kommunity License | 允许产出商用（限年收入低于 500 万美元） |
+| Qwen-Image / Qwen-Image-Edit | 20B | Apache-2.0 | 允许 |
 | Z-Image-Turbo | 6B | Apache-2.0 | 允许 |
 | SD 3.5 Large | 8B | Stability Community License | 年收入低于 100 万美元免费 |
 
-### 位宽的概念在这里同样适用
+### 量化在图像模型上同样有效
 
-[[topic:quantization-formats]] 讲的量化，也就是用更少的位来存权重，在图像模型上主要对应 FP8，以及语言模型那边常用的 GGUF 文件格式。ComfyUI 的 FLUX 示例页对 FP8 的描述是：显存占用大约减半，质量可能略有下降。GGUF 在 ComfyUI 里靠社区的自定义节点加载，作者说明它更适合 transformer 主干的模型，对传统的卷积 UNet 帮助有限，格式本身见 [[tool:gguf]]。
+[[topic:quantization-formats]] 介绍的低位宽压缩思路同样适用于生图模型，常见形态包括 `FP8` 权重以及通过社区节点加载的 [[tool:gguf]] 权重。在 ComfyUI 官方 FLUX 示例中，改用 `FP8` 可令权重显存占用约减半，仅伴随轻微画质折损；`ComfyUI-GGUF` 扩展则将多档位 GGUF 量化引入图像管线，更契合以 Transformer 为主干的新一代模型，对早期卷积 U-Net 模型收益有限。
 
 ## 方案对比
 
-工具分为三层，外加一类插件。单元格只填核实过的内容。
+### 七款主流生图工具对照
 
-| 工具 | 形态 | 支持的平台 | 对显存的要求 | 适合谁 | 许可证 |
+下表汇总桌面端、节点工作台、开发库与绘画软件插件四类工具（仅填入官方渠道已核实的信息）：
+
+| 工具 | 交互形态 | 支持平台 | 显存 / 内存参考门槛 | 适用人群 | 许可证 |
 |---|---|---|---|---|---|
-| [[tool:comfyui]] | 节点式工作台 | Windows、Linux、macOS | README：最低 4GB 显存 + 8GB 内存 | 要控制流程细节的人 | GPL-3.0 |
-| [[tool:swarmui]] | 表单界面，后端 ComfyUI | Windows、Linux、macOS（M 系列） | 未核实 | 先用表单、再转工作流的人 | MIT |
-| [[tool:draw-things]] | Apple 平台应用 | macOS、iOS、iPadOS | Qwen Image 8-bit 峰值约 16GiB | 只有 Apple 设备的人 | 未核实 |
-| [[tool:invoke]] | 启动器 + Web 界面 + 画布 | Windows 10+、Linux、macOS 14+（Apple Silicon） | 官方表：SDXL 8GB、FLUX.2 klein 4B 12GB | 以重绘、扩图为主的人 | Apache-2.0 |
-| [[tool:fooocus]] | 表单界面 | Windows、Linux（Mac 非官方） | README：RTX 最低 4GB | 只想填提示词的人 | GPL-3.0 |
-| [[tool:diffusers]] | Python 库 | 取决于 PyTorch | 取决于模型与设置 | 要把出图写进程序的人 | Apache-2.0 |
-| [[tool:krita-ai-diffusion]] | Krita 插件，后端 ComfyUI | Windows、Linux、macOS | README：建议至少 6GB | 已在用 Krita 的人 | GPL-3.0 |
+| [[tool:comfyui]] | 节点连线工作台 | Windows、Linux、macOS | 最低 4 GB 显存 + 8 GB 系统内存 | 需要精细编排管线与第一时间尝鲜新模型的用户 | GPL-3.0 |
+| [[tool:swarmui]] | 表单界面（底层驱动 ComfyUI） | Windows、Linux、macOS（Apple Silicon） | 未核实 | 希望日常用表单出图、按需切回底层节点图的用户 | MIT |
+| [[tool:draw-things]] | Apple 原生客户端 | macOS、iOS、iPadOS | Qwen-Image 8-bit 峰值约 16 GiB | 使用 Mac、iPhone 或 iPad 的用户 | 未核实 |
+| [[tool:invoke]] | 启动器 + Web 统一画布 | Windows 10+、Linux、macOS 14+（Apple Silicon） | SDXL 需 8 GB 显存；FLUX.2 [klein] 4B 需 12 GB | 侧重局部重绘、扩图与图层合成的创作者 | Apache-2.0 |
+| [[tool:fooocus]] | 极简表单界面 | Windows、Linux（macOS 仅社区非官方支持） | 最低 4 GB 显存（NVIDIA RTX） | 只想用 SDXL 填提示词快速出图的用户 | GPL-3.0 |
+| [[tool:diffusers]] | Python 开发库 | 随 PyTorch 支持平台而定 | 取决于所选模型与卸载策略 | 需要将生图管线嵌入自有代码的开发者 | Apache-2.0 |
+| [[tool:krita-ai-diffusion]] | Krita 画布插件（后端连 ComfyUI） | Windows、Linux、macOS | 建议至少 6 GB 显存 | 日常在 Krita 中手绘并结合选区生成的画师 | GPL-3.0 |
 
-几类形态的区别：
+补充说明：
 
-- **节点式**：把每个步骤画成节点、用线连起来。每一步都看得见、能改，代价是先要理解流程本身。SwarmUI 在 ComfyUI 外面包了一层表单界面，两种方式可以切换。
-- **表单式**：一个窗口，填提示词、选尺寸、点生成。Invoke 多一块统一画布，可以局部重绘、扩图。Fooocus 的 README 写明项目处于“仅修 bug 的长期支持”状态，最新版本停在 2024 年 8 月，没有计划支持新的模型架构，默认预设仍是 SDXL。
-- **开发者库**：Diffusers 用几行 Python 加载模型，加载、调度、省显存都有现成 API，适合接进自己的程序。
-- **编辑器插件**：Krita 插件自己不跑模型，它连接一个 ComfyUI 服务，在画布选区内生成或重绘。
+- **工具形态取舍**：节点式工具（ComfyUI）把加载器、采样器、VAE 拆成可视节点自由组合，掌控力最强但有学习门槛；SwarmUI 在 ComfyUI 之上封装了直观表单，兼顾两头。表单与画布类工具中，Invoke 强在交互式统一画布；[[tool:fooocus]] 已进入“仅修严重 Bug、不再适配新模型架构”的维护状态（版本停留在 2024 年 8 月，默认预设固定为 SDXL）。至于早期的 [[tool:automatic1111]]（默认分支最后提交于 2024 年 7 月）与 [[tool:sd-webui-forge]]（停在 2025 年 6 月），虽仍可运行旧模型，但已不再跟进新架构。
+- **硬件平台差异**（通用硬件估算见 [[topic:hardware-guide]]）：
+  - **NVIDIA**：各生图工具的首选适配目标，官方显存参考表均以 NVIDIA 为基准。
+  - **AMD**：ComfyUI 安装指南覆盖 Linux 与 Windows 下的 ROCm 环境；Invoke 官方仅在 Linux 下支持 AMD GPU；Fooocus 在 Windows 下通过 DirectML 运行（标记为测试版）。
+  - **Apple Silicon**：共享统一内存，底层主要经 PyTorch MPS 调用 Metal。ComfyUI、Invoke（要求 Apple Silicon 且建议 16 GB 以上内存）与 Krita 插件均可运行，[[tool:mlx]] 官方示例库也提供了 Stable Diffusion 实现。
 
-上一代的 [[tool:automatic1111]] 和 [[tool:sd-webui-forge]] 仍能使用，但前者默认分支最后一次提交在 2024 年 7 月，后者在 2025 年 6 月。
+### 显存吃紧时的四种降压手段
 
-### 显存不够时的四种手段
-
-1. **量化权重**：把去噪网络或文本编码器换成 FP8、GGUF 版本。Invoke 的需求表里，FLUX.2 [klein] 4B 从 12GB 显存降到“FP8 下 8GB 以上”。
-2. **更换注意力实现**：ComfyUI 有 `--use-pytorch-cross-attention`、`--use-sage-attention` 等启动参数；Diffusers 用 `set_attention_backend()` 在 FlashAttention、xFormers、SageAttention 和 PyTorch 原生实现之间切换。
-3. **分块解码**：VAE 逐块解码，而不是整张一起。Diffusers 里叫 `enable_tiling()`，ComfyUI 有 `VAEDecodeTiled` 节点。文档提醒块与块之间可能有轻微色调差异。
-4. **卸载与放大**：ComfyUI 默认把用完的权重卸载到内存，“最低 4GB 显存”的代价是速度。另一条路是先在较低分辨率出图，再用放大工具把尺寸提上去。
-
-### 平台差异
-
-- **NVIDIA**：所有工具的第一支持对象，上面的显存数字基本按它给出。
-- **AMD**：ComfyUI 的安装文档覆盖 Linux 和 Windows 上的 ROCm（AMD 的 GPU 计算平台）；Invoke 官方写的是 AMD GPU 仅在 Linux 上支持；Fooocus 在 Windows 上走 DirectML，README 标注为测试阶段。
-- **Apple Silicon**：内存和显存共用，PyTorch 通过 MPS 后端调用 Metal。ComfyUI、Invoke、Krita 插件都支持。Invoke 只支持 Apple Silicon，不支持 Intel，建议 16GB 以上内存；Fooocus 的 Mac 支持是非官方的。[[tool:mlx]] 的示例库也带 Stable Diffusion 示例。
-
-具体的显卡与内存搭配见 [[topic:hardware-guide]]。
+1. **换用低位宽权重**：将去噪主干或文本编码器替换为 `FP8` 或 `GGUF` 量化版。例如在 Invoke 官方配置表中，FLUX.2 [klein] 4B 开启 `FP8` 后显存门槛可从 12 GB 降至 8 GB 以上。
+2. **切换高效注意力后端**：ComfyUI 支持 `--use-pytorch-cross-attention`、`--use-sage-attention` 等启动参数；Diffusers 支持通过 `set_attention_backend()` 在 FlashAttention、xFormers、SageAttention 与原生实现间切换。
+3. **启用分块 VAE 解码（Tiling）**：将大图切块送入 VAE 解码以削平最后一步的显存尖峰（Diffusers 调用 `enable_tiling()`，ComfyUI 接入 `VAEDecodeTiled` 节点），代价是分块接缝处偶有轻微色差。
+4. **分层 CPU 卸载与低分超分**：ComfyUI 默认会在组件空闲时将权重卸载回系统内存（之所以能做到“最低 4 GB 显存可跑”，靠的就是以总线搬运时间换空间）；此外也可先按原生训练分辨率出图，再接超分模型放大尺寸。
 
 ## 怎么选
 
-**只有 Mac，或者 iPhone、iPad。** 从 [[tool:draw-things]] 开始，免费版就在本机生成。官方给 Qwen-Image 的参考是：8-bit 量化峰值约 16GiB，建议 24GiB 以上内存；6-bit 约 11GiB，建议 16GiB 以上；16 位版本约 30GiB。内存不到 16GB 的机器，先选 SDXL 一类的模型。想要节点工作流，再装 ComfyUI。
-
-**有 NVIDIA 显卡。** 8GB 到 12GB 这一档，按 [[tool:invoke]] 的官方表跑 SDXL（8GB）或 FLUX.2 [klein] 4B（12GB），想省事就用 Invoke 或 ComfyUI；FLUX.2 [klein] 4B 和 Z-Image-Turbo 都是 Apache-2.0。16GB 以上，可以在 [[tool:comfyui]] 里尝试 FLUX 系列和 Qwen-Image，显存吃紧就换 FP8 版本，GGUF 版本需要另装自定义节点。要出带中文文字的图，先试 Qwen-Image，它的模型卡把中文文字渲染列为重点。
-
-**要写进自己的程序。** 用 [[tool:diffusers]]。先确认目标模型在它的文档里有对应的 pipeline，再决定模型。省显存直接调用它现成的方法，比如 `enable_model_cpu_offload()` 和 `enable_tiling()`。
-
-**平时在 Krita 里画画。** 装 [[tool:krita-ai-diffusion]]。它会自动安装或连接 ComfyUI，在选区里做局部重绘，或者用线稿、姿势等控制层引导生成。
-
-**图要用于商业项目。** 先看许可证，再看效果。Apache-2.0 的四个模型许可条款最简单；OpenRAIL 系列也可以，但要读一遍用途限制；名字里带 Non-Commercial 的版本直接排除。
+- **只用 Mac、iPhone 或 iPad**：首选原生应用 [[tool:draw-things]]，免费版即可完全在本机离线生图。参考其对 Qwen-Image 的内存实测：8-bit 量化峰值约 16 GiB（建议整机 24 GiB 以上），6-bit 峰值约 11 GiB（建议 16 GiB 以上），16-bit 原版约 30 GiB；若整机内存不足 16 GB，建议先跑 SDXL 级别模型。需要复杂节点工作流时再装 ComfyUI。
+- **配备 NVIDIA 独立显卡**：8–12 GB 显存档位可按 [[tool:invoke]] 参考线运行 SDXL（8 GB）或 Apache-2.0 许可的 FLUX.2 [klein] 4B（12 GB，开 FP8 可压至 8 GB+）与 Z-Image-Turbo；16 GB 以上显存可在 [[tool:comfyui]] 中运行完整 FLUX 家族与 Qwen-Image（显存紧张时优先切 `FP8`，或装自定义节点跑 `GGUF`）。若画面需要准确渲染中文海报字样，优先尝试将中文文字渲染作为核心卖点的 Qwen-Image。
+- **将图像生成集成进自有程序**：选 [[tool:diffusers]]，选定模型前先核对其文档是否已内置对应 Pipeline，并通过 `enable_model_cpu_offload()` 与 `enable_tiling()` 控制显存峰值。
+- **日常在 Krita 中作画改图**：安装 [[tool:krita-ai-diffusion]]，插件可自动托管或连接本地 ComfyUI 后端，直接在画布选区内完成局部重绘、扩图以及线稿 / 姿态控制生成。
+- **产出图片需用于商业交付**：先筛许可证再挑画风。`Apache-2.0` 授权的四款模型（FLUX.1 [schnell]、FLUX.2 [klein] 4B、Qwen-Image 系列、Z-Image-Turbo）合规边界最清晰；`OpenRAIL` 系列次之（需遵守用途限制）；名称带 `Non-Commercial` 的权重直接排除。
 
 ## 常见误区
 
-**误区：模型能在 [[tool:hugging-face]] 上下载，就能拿来做生意。** 纠正：下载权限和许可证是两回事。FLUX.1 [dev] 任何人都能下载，许可证却写明仅限非商业。换一个新模型，先看模型页顶部的 License 一栏。
+**以为能在 [[tool:hugging-face]] 公开下载的模型就能直接商用**：仓库开放下载与授予商业许可是两码事。例如 FLUX.1 [dev] 权重公开可拉取，但许可证严格限定非商业用途；每次尝试新模型前都应先核对模型卡顶部的 `License` 字段。
 
-**误区：显存不到某个数字就完全跑不了。** 纠正：官方表里的数字指“完整载入、速度正常”。借助量化和卸载到内存，更小的显存也能跑，只是更慢。
+**觉得显存低于官方推荐值就完全无法启动**：官方配置表通常对应“全精度常驻显存、速度正常”的舒适线。配合 `FP8` / `GGUF` 量化、CPU 分层卸载与分块解码，更小显存同样能跑通，只是每张图耗时更长。
 
-**误区：步数调高会更占显存。** 纠正：步数主要增加时间。峰值显存由权重体积、分辨率和一次生成的张数决定，吃紧时先降分辨率或者开分块解码。
+**担心调高采样步数会撑爆显存**：增加步数主要拉长推理时间，峰值显存主要由模型权重体积、输出分辨率与单批张数（Batch Size）决定。遇到显存溢出（OOM）应优先调低分辨率、将单批张数设为 1 或开启分块 VAE 解码。
 
-**误区：分辨率直接拉到 2K，画面会更细。** 纠正：模型有训练时的分辨率，SD 1.5 是 512×512，SDXL 是 1024 这一档，离开太远效果没有保证。更稳的做法是先在训练分辨率附近出图，再用放大工具。
+**把输出分辨率直接拉到 2K 以为画面一定更精细**：扩散模型高度依赖训练分辨率分布——例如 SD 1.5 原生为 `512×512`，SDXL 原生在 `1024×1024` 一档，直接跨档硬拉分辨率极易出现多头、结构崩坏与显存暴涨。稳妥做法是先在原生分辨率出图，再叠加放大（Upscale）流程。
 
-**误区：随便挑一个教程里的工具，就能跑所有新模型。** 纠正：工具对新模型的支持有先后。Fooocus 写明不计划支持新的模型架构，A1111 的默认分支停在 2024 年 7 月。想用 FLUX、Qwen-Image 这类模型，选仍在持续更新的工具。
+**照着旧教程装好老牌界面，指望通吃所有新模型**：不同架构需要底层管线专门适配。Fooocus 已明确不再跟进新模型架构，AUTOMATIC1111 主分支也停留在 2024 年 7 月；要跑 FLUX、Qwen-Image 等新模型，应选择持续维护的 ComfyUI、Invoke 或 Draw Things。
 
 ## 延伸阅读
 
-- [ComfyUI 仓库 README](https://github.com/comfyanonymous/ComfyUI)：支持的平台，以及最低配置的原始说法。
-- [ComfyUI 启动参数源码](https://github.com/comfyanonymous/ComfyUI/blob/master/comfy/cli_args.py)：显存卸载、FP8 存储、注意力实现的参数原文。
-- [ComfyUI FLUX 示例](https://comfyanonymous.github.io/ComfyUI_examples/flux/) 与 [Qwen Image 示例](https://comfyanonymous.github.io/ComfyUI_examples/qwen_image/)：FP8 文件、质量说明和各部件的下载位置。
-- [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF)：GGUF 量化模型的自定义节点。
-- [Invoke 系统需求](https://invoke.ai/start-here/system-requirements/)：各模型对应的显存与内存表，含 AMD 和 Apple Silicon 的说明。
-- [Draw Things 发布说明](https://drawthings.ai/downloads) 与 [Qwen-Image 支持公告](https://releases.drawthings.ai/p/introducing-qwen-image-support)：支持的模型、各量化档位的峰值内存。
-- [BFL FLUX.2 概览](https://docs.bfl.ai/flux_2/flux2_overview.md)、[FLUX 3 Image Klein 文档](https://docs.bfl.ai/flux_3/flux3_image_klein.md)、[开放权重许可页](https://bfl.ai/open-weights)：FLUX 各版本的许可证与本地运行方式。
-- 模型卡（许可证以这里为准）：[FLUX.1 [schnell]](https://huggingface.co/black-forest-labs/FLUX.1-schnell)、[FLUX.1 [dev]](https://huggingface.co/black-forest-labs/FLUX.1-dev)、[FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)、[FLUX.2 [klein] 9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B)、[FLUX.2 [dev]](https://huggingface.co/black-forest-labs/FLUX.2-dev)、[FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein)、[Qwen-Image](https://huggingface.co/Qwen/Qwen-Image)、[Qwen-Image-Edit](https://huggingface.co/Qwen/Qwen-Image-Edit)、[SDXL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)、[SD 1.5 镜像](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5)、[Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)、[SD 3.5 Large](https://huggingface.co/stabilityai/stable-diffusion-3.5-large)。
-- [Diffusers：减少内存占用](https://huggingface.co/docs/diffusers/optimization/memory)、[注意力后端](https://huggingface.co/docs/diffusers/optimization/attention_backends)、[量化概览](https://huggingface.co/docs/diffusers/quantization/overview)：省显存手段的原始文档。
-- [PyTorch MPS 后端](https://docs.pytorch.org/docs/stable/notes/mps.html) 与 [ROCm 简介](https://rocm.docs.amd.com/en/latest/what-is-rocm.html)：Apple 和 AMD 的底层支持。
-- [Stability generative-models](https://github.com/Stability-AI/generative-models)：SDXL 的训练分辨率与许可证。
-- [Fooocus 仓库](https://github.com/lllyasviel/Fooocus) 与 [Krita AI Diffusion 插件](https://github.com/Acly/krita-ai-diffusion)：维护状态、硬件要求与安装方式。
+- [ComfyUI 仓库 README](https://github.com/comfyanonymous/ComfyUI)：跨平台安装方式与最低显存、内存配置要求。
+- [ComfyUI 启动参数源码](https://github.com/comfyanonymous/ComfyUI/blob/master/comfy/cli_args.py)：显存卸载级别、FP8 存储与注意力后端命令行参数定义。
+- [ComfyUI FLUX 示例](https://comfyanonymous.github.io/ComfyUI_examples/flux/) 与 [Qwen-Image 示例](https://comfyanonymous.github.io/ComfyUI_examples/qwen_image/)：FP8 简化工作流、画质说明及各组件权重下载地址。
+- [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF)：在 ComfyUI 中加载 GGUF 量化图像模型的自定义节点包。
+- [Invoke 系统需求](https://invoke.ai/start-here/system-requirements/)：分模型列出的显存与系统内存门槛，包含 AMD 与 Apple Silicon 支持范围。
+- [Draw Things 发布说明](https://drawthings.ai/downloads) 与 [Qwen-Image 支持公告](https://releases.drawthings.ai/p/introducing-qwen-image-support)：Apple 各端支持模型列表及不同量化档位的内存峰值数据。
+- [BFL FLUX.2 概览](https://docs.bfl.ai/flux_2/flux2_overview.md)、[FLUX 3 Image Klein 文档](https://docs.bfl.ai/flux_3/flux3_image_klein.md) 与 [开放权重许可页](https://bfl.ai/open-weights)：FLUX 各代模型组件构成、提示词改写开销与官方许可矩阵。
+- 模型卡与许可证原文：[FLUX.1 [schnell]](https://huggingface.co/black-forest-labs/FLUX.1-schnell)、[FLUX.1 [dev]](https://huggingface.co/black-forest-labs/FLUX.1-dev)、[FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)、[FLUX.2 [klein] 9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B)、[FLUX.2 [dev]](https://huggingface.co/black-forest-labs/FLUX.2-dev)、[FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein)、[Qwen-Image](https://huggingface.co/Qwen/Qwen-Image)、[Qwen-Image-Edit](https://huggingface.co/Qwen/Qwen-Image-Edit)、[SDXL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)、[SD 1.5 镜像](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5)、[Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)、[SD 3.5 Large](https://huggingface.co/stabilityai/stable-diffusion-3.5-large)。
+- [Diffusers：减少内存占用](https://huggingface.co/docs/diffusers/optimization/memory)、[注意力后端](https://huggingface.co/docs/diffusers/optimization/attention_backends) 与 [量化概览](https://huggingface.co/docs/diffusers/quantization/overview)：代码级显存优化、分块解码与注意力加速接口文档。
+- [PyTorch MPS 后端](https://docs.pytorch.org/docs/stable/notes/mps.html) 与 [ROCm 简介](https://rocm.docs.amd.com/en/latest/what-is-rocm.html)：Apple Silicon 与 AMD 显卡运行 PyTorch 扩散模型的底层说明。
+- [Stability generative-models](https://github.com/Stability-AI/generative-models)：SDXL 训练分辨率规范与官方代码库。
+- [Fooocus 仓库](https://github.com/lllyasviel/Fooocus) 与 [Krita AI Diffusion 插件](https://github.com/Acly/krita-ai-diffusion)：项目维护状态声明、硬件门槛与插件接入说明。
