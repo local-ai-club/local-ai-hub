@@ -13,6 +13,7 @@ const FOOTER_COLUMNS = [
     links: [
       { href: "/directory", label: "工具目录" },
       { href: "/topics", label: "技术方案" },
+      { href: "/blog", label: "博客" },
       { href: "/feed", label: "最新动态" },
     ],
   },
@@ -29,6 +30,7 @@ const FOOTER_COLUMNS = [
     links: [
       { href: "/about", label: "关于本站" },
       { href: "/search", label: "站内搜索" },
+      { href: "/blog/feed.xml", label: "博客 RSS", external: true },
       { href: "/sitemap.xml", label: "站点地图", external: true },
     ],
   },

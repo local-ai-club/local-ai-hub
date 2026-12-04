@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { visit } from "unist-util-visit";
 import type { Root } from "mdast";
 
+import "./markdown-media.css";
 import { asRoute } from "@/lib/routes";
 import { MarkdownCell, MarkdownTable } from "@/components/ui/markdown-table";
+import { MermaidDiagram } from "@/components/ui/mermaid-diagram";
+import { remarkReferences } from "@/components/ui/remark-references";
 import { remarkTableLabels } from "@/components/ui/remark-table-labels";
 
 function remarkHeadingIds() {
@@ -21,31 +25,99 @@ function remarkHeadingIds() {
   };
 }
 
-const components: Components = {
-  a({ href, title, children }) {
-    if (!href) return <>{children}</>;
-    if (href.startsWith("/")) {
-      return (
-        <Link href={asRoute(href)} title={title}>
-          {children}
-        </Link>
-      );
-    }
-    return (
-      <a href={href} title={title} target="_blank" rel="noopener noreferrer">
-        {children}
-        <span className="sr-only">（在新标签页打开）</span>
-      </a>
-    );
-  },
-  table: MarkdownTable,
-  td: MarkdownCell,
-};
+function resolveAssetSrc(src: string | undefined, assetBasePath?: string): string | undefined {
+  if (!src || !assetBasePath) return src;
+  if (src.startsWith("/") || /^(?:https?:|data:)/i.test(src)) return src;
+  const base = assetBasePath.endsWith("/") ? assetBasePath.slice(0, -1) : assetBasePath;
+  const clean = src.startsWith("./") ? src.slice(2) : src;
+  return `${base}/${clean}`;
+}
 
-export function TopicMarkdown({ markdown }: { markdown: string }) {
+function extractMermaidCode(children: ReactNode): string | null {
+  if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return null;
+  const className = children.props.className ?? "";
+  if (!/\blanguage-mermaid\b/.test(className)) return null;
+  const raw = children.props.children;
+  if (typeof raw === "string") return raw.trim();
+  if (Array.isArray(raw)) return raw.map((part) => (typeof part === "string" ? part : "")).join("").trim();
+  return null;
+}
+
+function buildComponents(assetBasePath?: string): Components {
+  return {
+    a({ node, href, title, className, children, ...rest }) {
+      void node;
+      if (!href) return <>{children}</>;
+      if (href.startsWith("#")) {
+        return (
+          <a href={href} title={title} className={className} {...rest}>
+            {children}
+          </a>
+        );
+      }
+      if (href.startsWith("/")) {
+        return (
+          <Link href={asRoute(href)} title={title} className={className}>
+            {children}
+          </Link>
+        );
+      }
+      return (
+        <a href={href} title={title} className={className} target="_blank" rel="noopener noreferrer" {...rest}>
+          {children}
+          <span className="sr-only">（在新标签页打开）</span>
+        </a>
+      );
+    },
+    p({ node, className, children }) {
+      const onlyChild = node?.children.length === 1 ? node.children[0] : null;
+      if (onlyChild && onlyChild.type === "element" && onlyChild.tagName === "img") {
+        const rawSrc = typeof onlyChild.properties?.src === "string" ? onlyChild.properties.src : undefined;
+        const alt = typeof onlyChild.properties?.alt === "string" ? onlyChild.properties.alt : "";
+        const title = typeof onlyChild.properties?.title === "string" ? onlyChild.properties.title : undefined;
+        const resolvedSrc = resolveAssetSrc(rawSrc, assetBasePath);
+        if (resolvedSrc) {
+          return (
+            <figure className="article-figure">
+              <div className="article-figure__frame">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={resolvedSrc} alt={alt} title={title} loading="lazy" className="article-figure__img" />
+              </div>
+              {alt && <figcaption className="article-figure__caption">{alt}</figcaption>}
+            </figure>
+          );
+        }
+      }
+      return <p className={className}>{children}</p>;
+    },
+    img({ src, alt, title }) {
+      const resolvedSrc = resolveAssetSrc(typeof src === "string" ? src : undefined, assetBasePath);
+      if (!resolvedSrc) return null;
+      return (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={resolvedSrc} alt={alt ?? ""} title={title} loading="lazy" className="article-figure__img" />
+      );
+    },
+    pre({ children }) {
+      const mermaidCode = extractMermaidCode(children);
+      if (mermaidCode !== null) {
+        return <MermaidDiagram code={mermaidCode} />;
+      }
+      return <pre>{children}</pre>;
+    },
+    table: MarkdownTable,
+    td: MarkdownCell,
+  };
+}
+
+export function TopicMarkdown({ markdown, assetBasePath }: { markdown: string; assetBasePath?: string }) {
+  const components = buildComponents(assetBasePath);
   return (
     <div className="article-body">
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkHeadingIds, remarkTableLabels]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkReferences, remarkGfm, remarkHeadingIds, remarkTableLabels]}
+        components={components}
+      >
         {markdown}
       </ReactMarkdown>
     </div>

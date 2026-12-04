@@ -11,6 +11,8 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ListRow } from "@/components/ui/list-row";
 import { IS_STATIC_EXPORT } from "@/lib/static-export";
+import { formatFullDate } from "@/lib/format";
+import { formatIssueNumber } from "@/modules/blog/parse";
 import { buildHref, parseSearchFilters, totalPages } from "@/modules/content/filters";
 import { PAGE_SIZE, searchAll } from "@/modules/content/queries";
 import { asRoute } from "@/lib/routes";
@@ -51,7 +53,12 @@ function Suggestions({ title }: { title: string }) {
 async function SearchBody({ searchParams }: Pick<Props, "searchParams">) {
   const { q, page } = parseSearchFilters(await searchParams);
   const result = q ? await searchAll({ q, page }) : null;
-  const nothingFound = result !== null && result.tools.length === 0 && result.topics.length === 0 && result.items.length === 0;
+  const nothingFound =
+    result !== null &&
+    result.tools.length === 0 &&
+    result.topics.length === 0 &&
+    result.posts.length === 0 &&
+    result.items.length === 0;
   const pages = totalPages(result?.itemTotal ?? 0, PAGE_SIZE.searchItems);
 
   return (
@@ -106,6 +113,30 @@ async function SearchBody({ searchParams }: Pick<Props, "searchParams">) {
             </section>
           )}
 
+          {result.posts.length > 0 && (
+            <section>
+              <SectionHeading title="博客" note={`${result.posts.length} 篇`} />
+              <ul className="border-t border-rule">
+                {result.posts.map((post) => (
+                  <ListRow
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    title={post.title}
+                    wrap
+                    leading={
+                      <span className="shrink-0 font-mono text-xs leading-6 tracking-[0.08em] text-seal">
+                        {formatIssueNumber(post.issueNumber)}
+                      </span>
+                    }
+                    folio={`${formatFullDate(post.publishedAt)} · 约 ${post.readingMinutes} 分钟`}
+                  >
+                    {post.summary}
+                  </ListRow>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {result.items.length > 0 && (
             <section>
               <SectionHeading title="动态" note={`共 ${result.itemTotal} 条 · 按相关度排序`} />
@@ -130,7 +161,7 @@ async function SearchBody({ searchParams }: Pick<Props, "searchParams">) {
 export default function SearchPage({ searchParams }: Props) {
   return (
     <div className="page-container py-10 lg:py-14">
-      <SectionHeading as="h1" title="搜索" note="工具、技术方案、动态" />
+      <SectionHeading as="h1" title="搜索" note="工具、技术方案、博客、动态" />
       <Suspense fallback={<ListSkeleton rows={6} className="mt-8" />}>
         {IS_STATIC_EXPORT ? <StaticSearchView /> : <SearchBody searchParams={searchParams} />}
       </Suspense>

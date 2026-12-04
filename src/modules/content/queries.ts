@@ -2,6 +2,8 @@ import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { feedItems, getDatabase, sources, tools, topics } from "@/db";
+import type { BlogPostSummary } from "@/modules/blog/parse";
+import { searchBlogPosts } from "@/modules/blog/posts";
 import { tokenize } from "@/modules/search/tokenize";
 import {
   approvedItem,
@@ -101,6 +103,7 @@ export interface SearchResults {
   query: string;
   tools: ToolListItem[];
   topics: TopicListItem[];
+  posts: BlogPostSummary[];
   items: FeedItemListItem[];
   itemTotal: number;
 }
@@ -279,16 +282,17 @@ export async function searchAll(filters: SearchFilters): Promise<SearchResults> 
   cacheLife("minutes");
   cacheTag(CONTENT_TAG, FEED_TAG);
   const query = parseQuery(filters.q);
-  if (!query) return { query: filters.q, tools: [], topics: [], items: [], itemTotal: 0 };
+  if (!query) return { query: filters.q, tools: [], topics: [], posts: [], items: [], itemTotal: 0 };
 
   const db = getDatabase();
-  const [toolRows, topicRows, items, itemTotal] = await Promise.all([
+  const [toolRows, topicRows, postRows, items, itemTotal] = await Promise.all([
     searchTools(db, query, SEARCH_LIMITS.tools),
     searchTopics(db, query, SEARCH_LIMITS.topics),
+    searchBlogPosts(filters.q, SEARCH_LIMITS.posts),
     searchFeedItems(db, query, PAGE_SIZE.searchItems, (filters.page - 1) * PAGE_SIZE.searchItems),
     countSearchFeedItems(db, query),
   ]);
-  return { query: filters.q, tools: toolRows, topics: topicRows, items, itemTotal };
+  return { query: filters.q, tools: toolRows, topics: topicRows, posts: postRows, items, itemTotal };
 }
 
 export async function listFeaturedTools(limit = 4): Promise<ToolListItem[]> {

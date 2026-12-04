@@ -1,9 +1,10 @@
 import type { MouseEvent } from "react";
 
-import type { StaticFeedPayload, StaticToolsPayload, StaticTopicsPayload } from "./types";
+import type { StaticBlogPayload, StaticFeedPayload, StaticToolsPayload, StaticTopicsPayload } from "./types";
 
 let toolsPromise: Promise<StaticToolsPayload> | null = null;
 let topicsPromise: Promise<StaticTopicsPayload> | null = null;
+let blogPromise: Promise<StaticBlogPayload> | null = null;
 let feedPromise: Promise<StaticFeedPayload> | null = null;
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -26,6 +27,14 @@ export function loadStaticTopics(): Promise<StaticTopicsPayload> {
     throw error;
   });
   return topicsPromise;
+}
+
+export function loadStaticBlog(): Promise<StaticBlogPayload> {
+  blogPromise ??= fetchJson<StaticBlogPayload>("/data/blog.json").catch((error) => {
+    blogPromise = null;
+    throw error;
+  });
+  return blogPromise;
 }
 
 export function loadStaticFeed(): Promise<StaticFeedPayload> {

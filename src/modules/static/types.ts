@@ -1,3 +1,4 @@
+import type { BlogPostSummary } from "@/modules/blog/parse";
 import type {
   FeedItemType,
   HardwareTier,
@@ -32,6 +33,21 @@ export interface StaticTopicRecord {
   summary: string;
   sortOrder: number;
   updatedAt: string;
+  searchTitle: string;
+  searchBody: string;
+}
+
+export interface StaticBlogRecord {
+  slug: string;
+  issueNumber: number;
+  title: string;
+  description: string;
+  summary: string;
+  author: string;
+  tags: string[];
+  publishedAt: string;
+  updatedAt: string;
+  readingMinutes: number;
   searchTitle: string;
   searchBody: string;
 }
@@ -72,12 +88,17 @@ export interface StaticTopicsPayload {
   topics: StaticTopicRecord[];
 }
 
+export interface StaticBlogPayload {
+  posts: StaticBlogRecord[];
+}
+
 export interface StaticSiteMeta {
   contentHash: string;
   generatedAt: string;
   counts: {
     tools: number;
     topics: number;
+    posts: number;
     feedItems: number;
   };
 }
@@ -108,6 +129,23 @@ export function toTopicListItem(record: StaticTopicRecord): TopicListItem {
     summary: record.summary,
     sortOrder: record.sortOrder,
     updatedAt: new Date(record.updatedAt),
+  };
+}
+
+export function toBlogPostSummary(record: StaticBlogRecord): BlogPostSummary {
+  return {
+    slug: record.slug,
+    issueNumber: record.issueNumber,
+    title: record.title,
+    description: record.description,
+    summary: record.summary,
+    author: record.author,
+    tags: record.tags,
+    publishedAt: new Date(record.publishedAt),
+    updatedAt: new Date(record.updatedAt),
+    readingMinutes: record.readingMinutes,
+    searchTitle: record.searchTitle,
+    searchBody: record.searchBody,
   };
 }
 

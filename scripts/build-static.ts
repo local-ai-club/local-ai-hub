@@ -16,6 +16,7 @@ const EXCLUDED_STAGE_PATHS = [
   "src/app/admin",
   "src/app/api",
   "src/app/feed.xml",
+  "src/app/blog/feed.xml",
   "src/app/sitemap.ts",
   "src/app/robots.ts",
   "src/proxy.ts",
@@ -37,16 +38,18 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
-// output: "export" 会关闭 cacheComponents，需在临时舞台剥离 queries.ts 的 "use cache" 与缓存调用。
+// output: "export" 会关闭 cacheComponents，需在临时舞台剥离 "use cache" 与缓存调用。
 async function stripUseCacheDirectives(stageDir: string): Promise<void> {
-  const queriesPath = path.join(stageDir, "src/modules/content/queries.ts");
-  const source = await readFile(queriesPath, "utf8");
-  const transformed = source
-    .replace(/^import\s+\{[^}]*\}\s+from\s+"next\/cache";\r?\n/m, "")
-    .replace(/^\s*"use cache";\r?\n/gm, "")
-    .replace(/^\s*cacheLife\([^)]*\);\r?\n/gm, "")
-    .replace(/^\s*cacheTag\([^)]*\);\r?\n/gm, "");
-  await writeFile(queriesPath, transformed, "utf8");
+  for (const relPath of ["src/modules/content/queries.ts", "src/modules/blog/posts.ts"]) {
+    const filePath = path.join(stageDir, relPath);
+    const source = await readFile(filePath, "utf8");
+    const transformed = source
+      .replace(/^import\s+\{[^}]*\}\s+from\s+"next\/cache";\r?\n/m, "")
+      .replace(/^\s*"use cache";\r?\n/gm, "")
+      .replace(/^\s*cacheLife\([^)]*\);\r?\n/gm, "")
+      .replace(/^\s*cacheTag\([^)]*\);\r?\n/gm, "");
+    await writeFile(filePath, transformed, "utf8");
+  }
 }
 
 // output: "export" 遇空 generateStaticParams 会抛错，公开集合为空时移除对应动态路由目录。
@@ -123,6 +126,9 @@ async function prepareStageDir(): Promise<void> {
   await mkdir(STAGE_DIR, { recursive: true });
 
   await cp(path.join(ROOT, "src"), path.join(STAGE_DIR, "src"), { recursive: true });
+  if (await exists(path.join(ROOT, "content/blog"))) {
+    await cp(path.join(ROOT, "content/blog"), path.join(STAGE_DIR, "content/blog"), { recursive: true });
+  }
   if (await exists(path.join(ROOT, "public"))) {
     await cp(path.join(ROOT, "public"), path.join(STAGE_DIR, "public"), { recursive: true });
   }
@@ -147,13 +153,22 @@ async function main() {
 
   try {
     await prepareStageDir();
-    const { meta, toolSlugs, topicSlugs } = await exportStaticArtifacts(db, path.join(STAGE_DIR, "public"), SITE_URL);
+    const { meta, toolSlugs, topicSlugs, blogSlugs } = await exportStaticArtifacts(
+      db,
+      path.join(STAGE_DIR, "public"),
+      SITE_URL,
+    );
     await closeDatabase();
 
     const toolsEmpty = await configureDynamicDetailRoute(STAGE_DIR, "src/app/(site)/tools/[slug]", toolSlugs);
     const topicsEmpty = await configureDynamicDetailRoute(STAGE_DIR, "src/app/(site)/topics/[slug]", topicSlugs);
+    let blogEmpty = false;
+    if (blogSlugs.length === 0) {
+      await rm(path.join(STAGE_DIR, "src/app/(site)/blog/[slug]"), { recursive: true, force: true });
+      blogEmpty = true;
+    }
 
-    await runNextBuild(STAGE_DIR, toolsEmpty || topicsEmpty);
+    await runNextBuild(STAGE_DIR, toolsEmpty || topicsEmpty || blogEmpty);
 
     await rm(OUT_DIR, { recursive: true, force: true });
     await cp(path.join(STAGE_DIR, "out"), OUT_DIR, { recursive: true });
@@ -162,7 +177,7 @@ async function main() {
     console.log(
       [
         `静态导出完成，用时 ${seconds}s → out/`,
-        `公开内容：${meta.counts.tools} 个工具、${meta.counts.topics} 篇专题、${meta.counts.feedItems} 条动态`,
+        `公开内容：${meta.counts.tools} 个工具、${meta.counts.topics} 篇专题、${meta.counts.posts} 篇博客、${meta.counts.feedItems} 条动态`,
         `公开指纹：${meta.contentHash}`,
       ].join("\n"),
     );

@@ -12,17 +12,20 @@ import { Pagination } from "@/components/ui/pagination";
 import { SearchForm } from "@/components/ui/search-form";
 import { SearchParamsSync } from "@/components/ui/search-params-sync";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { formatFullDate } from "@/lib/format";
 import { asRoute } from "@/lib/routes";
+import { formatIssueNumber } from "@/modules/blog/parse";
 import { buildHref, parseSearchFilters, totalPages } from "@/modules/content/filters";
 import {
   interceptSamePathClick,
+  loadStaticBlog,
   loadStaticFeed,
   loadStaticTools,
   loadStaticTopics,
   searchParamsToRecord,
 } from "@/modules/static/client-loader";
 import { STATIC_PAGE_SIZE, searchStaticSite } from "@/modules/static/client-query";
-import type { StaticFeedRecord, StaticToolRecord, StaticTopicRecord } from "@/modules/static/types";
+import type { StaticBlogRecord, StaticFeedRecord, StaticToolRecord, StaticTopicRecord } from "@/modules/static/types";
 
 const SUGGESTIONS = ["量化", "ollama", "RAG", "图像生成", "语音", "硬件"];
 
@@ -49,6 +52,7 @@ function Suggestions({ title }: { title: string }) {
 interface SearchBundle {
   tools: StaticToolRecord[];
   topics: StaticTopicRecord[];
+  posts: StaticBlogRecord[];
   feed: StaticFeedRecord[];
 }
 
@@ -71,12 +75,13 @@ export function StaticSearchView() {
   useEffect(() => {
     if (!q || bundle) return;
     let active = true;
-    Promise.all([loadStaticTools(), loadStaticTopics(), loadStaticFeed()])
-      .then(([toolsData, topicsData, feedData]) => {
+    Promise.all([loadStaticTools(), loadStaticTopics(), loadStaticBlog(), loadStaticFeed()])
+      .then(([toolsData, topicsData, blogData, feedData]) => {
         if (active) {
           setBundle({
             tools: toolsData.tools,
             topics: topicsData.topics,
+            posts: blogData.posts,
             feed: feedData.items,
           });
           setLoadError(null);
@@ -96,7 +101,11 @@ export function StaticSearchView() {
   }, [q, page, bundle]);
 
   const nothingFound =
-    result !== null && result.tools.length === 0 && result.topics.length === 0 && result.items.length === 0;
+    result !== null &&
+    result.tools.length === 0 &&
+    result.topics.length === 0 &&
+    result.posts.length === 0 &&
+    result.items.length === 0;
   const pages = totalPages(result?.itemTotal ?? 0, STATIC_PAGE_SIZE.searchItems);
   const activeLoadError = Boolean(q) && !bundle ? loadError : null;
   const isLoading = Boolean(q) && !bundle && !activeLoadError;
@@ -171,6 +180,30 @@ export function StaticSearchView() {
                 {result.topics.map((topic) => (
                   <ListRow key={topic.slug} href={`/topics/${topic.slug}`} title={topic.name}>
                     {topic.summary}
+                  </ListRow>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {result.posts.length > 0 && (
+            <section>
+              <SectionHeading title="博客" note={`${result.posts.length} 篇`} />
+              <ul className="border-t border-rule">
+                {result.posts.map((post) => (
+                  <ListRow
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    title={post.title}
+                    wrap
+                    leading={
+                      <span className="shrink-0 font-mono text-xs leading-6 tracking-[0.08em] text-seal">
+                        {formatIssueNumber(post.issueNumber)}
+                      </span>
+                    }
+                    folio={`${formatFullDate(post.publishedAt)} · 约 ${post.readingMinutes} 分钟`}
+                  >
+                    {post.summary}
                   </ListRow>
                 ))}
               </ul>

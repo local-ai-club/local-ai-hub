@@ -476,6 +476,7 @@ dfn {
     align-items: baseline;
     padding: 0.2rem 0;
     border-bottom: 0;
+    text-align: left !important;
   }
 
   .article-body table.table-compare td::before {

@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   renderCloudflareHeaders,
+  renderStaticBlogFeedXml,
   renderStaticFeedXml,
   renderStaticRobotsTxt,
   renderStaticSitemapXml,
 } from "@/modules/static/export-data";
-import type { StaticFeedRecord } from "@/modules/static/types";
+import type { StaticBlogRecord, StaticFeedRecord } from "@/modules/static/types";
 
 const SAMPLE_FEED: StaticFeedRecord[] = [
   {
@@ -41,15 +42,38 @@ describe("static SEO & headers renderers", () => {
     expect(rss).toContain("https://local-ai.guoxudong.io/feed.xml");
     expect(rss).not.toContain("<pubDate></pubDate>");
 
+    const blogSample: StaticBlogRecord[] = [
+      {
+        slug: "local-ai-hardware-math",
+        issueNumber: 1,
+        title: "本地大模型硬件指南",
+        description: "从 Hugging Face 看懂显存与带宽。",
+        summary: "把本地推理的硬件边界算清楚。",
+        author: "guoxudong",
+        tags: ["VRAM", "KV Cache"],
+        publishedAt: "2026-11-30T07:12:00.000Z",
+        updatedAt: "2026-12-01T09:36:00.000Z",
+        readingMinutes: 8,
+        searchTitle: "",
+        searchBody: "",
+      },
+    ];
+    const blogRss = renderStaticBlogFeedXml(blogSample, "https://local-ai.guoxudong.io");
+    expect(blogRss).toContain("https://local-ai.guoxudong.io/blog/feed.xml");
+    expect(blogRss).toContain("https://local-ai.guoxudong.io/blog/local-ai-hardware-math");
+
     const sitemap = renderStaticSitemapXml(
       {
         tools: [{ slug: "ollama", updatedAt: new Date("2026-11-01T00:00:00.000Z") }],
         topics: [{ slug: "quantization-formats", updatedAt: new Date("2026-11-10T00:00:00.000Z") }],
+        posts: [{ slug: "local-ai-hardware-math", updatedAt: new Date("2026-12-01T09:36:00.000Z") }],
       },
       "https://local-ai.guoxudong.io",
     );
     expect(sitemap).toContain("https://local-ai.guoxudong.io/tools/ollama");
     expect(sitemap).toContain("https://local-ai.guoxudong.io/topics/quantization-formats");
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/blog");
+    expect(sitemap).toContain("https://local-ai.guoxudong.io/blog/local-ai-hardware-math");
 
     const robots = renderStaticRobotsTxt("https://local-ai.guoxudong.io");
     expect(robots).toContain("Disallow: /admin");
@@ -62,6 +86,7 @@ describe("static SEO & headers renderers", () => {
     const headers = renderCloudflareHeaders();
     expect(headers).toContain("X-Frame-Options: DENY");
     expect(headers).toContain("X-Content-Type-Options: nosniff");
+    expect(headers).toContain("/blog/feed.xml");
     expect(headers).not.toContain("X-Robots-Tag:");
 
     const previewHeaders = renderCloudflareHeaders(true);

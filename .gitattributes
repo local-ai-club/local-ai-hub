@@ -1,1 +1,3 @@
 drizzle/meta/*_snapshot.json linguist-generated=true
+content/blog/**/*.md linguist-generated=true
+content/seed/topics/*.md linguist-generated=true
