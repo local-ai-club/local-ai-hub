@@ -35,6 +35,10 @@
   transition: opacity 150ms ease;
 }
 
+.tool-logo[data-fallback="true"] {
+  background-color: transparent;
+}
+
 .tool-logo[data-fallback="true"]::after {
   content: none;
 }
@@ -43,13 +47,17 @@
   font-family: var(--font-mono);
   line-height: 1;
   letter-spacing: 0.04em;
-  color: var(--seal);
+  color: var(--ink-3);
   user-select: none;
   transition: color 150ms ease;
 }
 
 .dark .tool-logo {
   background-color: color-mix(in oklab, var(--seal-tint) 75%, var(--paper));
+}
+
+.dark .tool-logo[data-fallback="true"] {
+  background-color: transparent;
 }
 
 .dark .tool-logo__img {
@@ -123,7 +131,7 @@
   .tool-logo__monogram,
 .tool-logo:hover .tool-logo__monogram,
 .tool-logo:focus-visible .tool-logo__monogram {
-  color: var(--ink);
+  color: var(--seal);
 }
 
 .dark

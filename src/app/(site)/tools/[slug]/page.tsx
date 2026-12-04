@@ -23,6 +23,7 @@ import {
 } from "@/modules/content/contracts";
 import { buildHref } from "@/modules/content/filters";
 import { getRelatedTools, getTool, getToolFeed, getTopicNames } from "@/modules/content/queries";
+import { getToolLogo } from "@/modules/content/tool-logos";
 import { formatFullDate } from "@/lib/format";
 import { atRequestTime } from "@/lib/request-time";
 import { asRoute } from "@/lib/routes";
@@ -125,12 +126,18 @@ async function ToolBody({ params }: Pick<Props, "params">) {
           date={tool.verifiedAt}
           className="pointer-events-none absolute -top-9 -right-2 h-24 w-24 sm:-top-11 sm:-right-11 sm:h-[132px] sm:w-[132px]"
         />
-        <div className="tool-logo-trigger flex items-center gap-4">
-          <ToolLogo slug={tool.slug} name={tool.name} size="lg" eager />
+        {getToolLogo(tool.slug) ? (
+          <div className="tool-logo-trigger flex items-center gap-4">
+            <ToolLogo slug={tool.slug} name={tool.name} size="lg" eager />
+            <h1 className="font-display text-[36px] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[44px]">
+              {tool.name}
+            </h1>
+          </div>
+        ) : (
           <h1 className="font-display text-[36px] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[44px]">
             {tool.name}
           </h1>
-        </div>
+        )}
         <p className="mt-3 max-w-[46ch] text-[17px] leading-relaxed text-ink-2">{tool.tagline}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <ButtonAnchor href={tool.websiteUrl} variant="solid">
